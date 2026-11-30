@@ -269,3 +269,20 @@ has_line() {
   has_line "slice_branch=ABC-42-thing-slice-2"
   has_line "previous_branch=ABC-42-thing-slice-1"
 }
+
+@test "status treats a branch whose upstream is gone from origin as unpushed" {
+  write_profile '| Specs folder | `specs/` |'
+  write_spec specs/0001-x.md
+  commit_fixture
+  git init --quiet --bare "$BATS_TEST_TMPDIR/origin.git"
+  git remote add origin "$BATS_TEST_TMPDIR/origin.git"
+  git push --quiet --set-upstream origin HEAD:merged-story
+  git push --quiet origin --delete merged-story
+  git fetch --quiet --prune origin
+
+  run "$SLICE" status 1 1
+
+  [ "$status" -eq 0 ]
+  has_line "unpushed="
+  has_line "stage=checks"
+}

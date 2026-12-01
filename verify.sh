@@ -21,6 +21,9 @@ FORBIDDEN_TOKENS=(
   'Postgres And Liquibase'
   'Local Build And Test Checks'
   'V1 API Tests'
+  'PayCal'
+  'eaflood'
+  'ECV-'
 )
 
 STACK_TOKENS=(

@@ -145,3 +145,67 @@ Read repositories read-only with `gh` and `git`, in a shallow clone under
 folder and never push. A finding about code goes to the questions for Dev, never into the proposed
 story. For a repository you cannot reach, write the line
 `Not checked: <repo> (<how to get access>)`, so a missing check never reads as a clean result.
+
+## Output
+
+Write one block per story, in chat, with the story link built from the Jira site:
+
+```markdown
+## [<key>](<site>/browse/<key>): <summary> (<status>, <story type>)
+**Verdict:** Ready | Not ready: <one line why>
+
+**Can a tester mark each scenario pass or fail?**
+- 1: Yes
+- 2: No: <why, quoting it>
+
+**Needed before refinement**
+- [ ] <what's wrong, quoting the story> → <what to decide or change>. *(<check>; [<key or page>](url))*
+
+**Worth considering**
+- [ ] <item>. *(<check>)*
+
+**Open questions**
+- <Question>? (<PO | UCD | Dev>) [<source>](url)
+
+**Proposed story** (a proposal: nothing here answers an open question)
+<the story in the template, with each unanswered point left as a marked gap>
+```
+
+After the story blocks, write:
+
+- **Across stories**, only when items span the stories given.
+- **Found on the way**: things outside the stories, such as a credential pasted in a comment.
+- **How this was read**: the Jira access used, the sources read, the service context, and any
+  repositories read or `Not checked:` lines.
+
+Rules:
+
+- **Two groups.** "Needed before refinement" holds what would stop the team deciding: an
+  untestable scenario, a contradiction, an undeclared dependency, a missing negative case for an
+  API story. Everything else is "Worth considering".
+- **At most five items** per story across both groups, the most important first. When more were
+  found, a line says how many more and which checks they came from.
+- **Evidence only.** An item quotes the story, cites a sibling key, or links a page or file. If the
+  story already meets a check, say nothing.
+- **Questions and proposals apart.** An open question is only a question, with its source linked
+  inline. Proposed wording lives only in "Proposed story", marked as a proposal.
+- **Every scenario listed** under the pass-or-fail line, numbered as the story numbers them, or in
+  order when it does not. Call nothing blocking or critical unless the evidence says so. Each item
+  is one or two lines.
+
+The verdict is Ready when "Needed before refinement" is empty, and Not ready otherwise.
+
+In "Proposed story", write each point that waits on an open question or that the story does not
+answer as `[GAP: <question>]`, never as a guessed answer.
+
+A credential found in a story or comment goes under "Found on the way", flagged to be removed and
+rotated. Never repeat the credential itself, in the output or anywhere else.
+
+Afterwards, offer to post the list as a Jira comment or to replace the description with the
+proposed story. Do either only as [Reading Jira](#reading-jira) says.
+
+## Feedback
+
+When the user says an item was noise or something was missed, name the check the item came from,
+or the check that should have caught it. Then suggest a change to this skill by a pull request to
+the toolkit.

@@ -3,6 +3,9 @@
     "commit": "",
     "pr": ""
   },
+  "env": {
+    "FORCE_AUTOUPDATE_PLUGINS": "1"
+  },
   "extraKnownMarketplaces": {
     "waste-manage-account-ai-toolkit": {
       "source": {

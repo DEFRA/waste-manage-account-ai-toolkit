@@ -50,7 +50,15 @@ missing.
    touches. Take the service context (on a GOV.UK domain or not, staff-facing or public) from the
    story or its design. When neither settles it, ask the user. State the service context you used.
 6. **Repositories**, only when the user asks for them.
-7. **Write the output**, one block per story.
+7. **Check the draft** before writing it out:
+   - For each `[GAP]` and open question, find the scenario or Context line it affects, and make
+     sure the proposal states no value there.
+   - For each item, point to the quoted words that show the problem. If the quote only names the
+     topic, drop the item.
+   - Make sure each open question traces back to an item. Drop any question that does not.
+   - Make sure the proposal adds no header, status, format or value that the story, an open
+     question or a standard applied in step 5 does not give.
+8. **Write the output**, one block per story.
 
 When the user asks to pre-refine an example, for example "pre-refine the example
 `api-story.md`", read that file in this skill's `examples/` folder as the story, not Jira. Its
@@ -84,7 +92,9 @@ the story already meets a check, say nothing. Each item cites the check it came 
 
 9. **Outcome not stated:** a scenario without the status and what comes back.
 10. **Fields not named:** required and optional fields, and their formats, are not named.
-11. **Missing negative cases:** unknown id, invalid input, not authorised, duplicate.
+11. **Missing negative cases:** unknown id, invalid input, not authorised, duplicate. Say which of
+    the four does not apply, and why; for example, a duplicate does not apply to a read. The
+    check is met once each kind that applies has a scenario; do not ask for one per field.
 12. **Vague words:** a term such as "latest", "valid" or "the correct state" that the story does
     not define.
 
@@ -182,11 +192,16 @@ Rules:
 
 - **Two groups.** "Needed before refinement" holds what would stop the team deciding: an
   untestable scenario, a contradiction, an undeclared dependency, a missing negative case for an
-  API story. Everything else is "Worth considering".
+  API story, a vague word that decides a scenario's outcome, and a missing empty, error or failed
+  state of a required field or action. Everything else is "Worth considering".
 - **At most five items** per story across both groups, the most important first. When more were
   found, a line says how many more and which checks they came from.
 - **Evidence only.** An item quotes the story, cites a sibling key, or links a page or file. If the
-  story already meets a check, say nothing.
+  story already meets a check, say nothing. Evidence shows the problem, not just the topic:
+  quoting a field shows the field exists, not that it has a missing dependency. With no words that
+  show the problem, there is no item.
+- **One check per item.** Each item comes from one check. A second check's finding is its own
+  item, and counts toward the five.
 - **Questions and proposals apart.** An open question is only a question, with its source linked
   inline. Proposed wording lives only in "Proposed story", marked as a proposal.
 - **Every scenario listed** under the pass-or-fail line, numbered as the story numbers them, or in
@@ -196,7 +211,10 @@ Rules:
 The verdict is Ready when "Needed before refinement" is empty, and Not ready otherwise.
 
 In "Proposed story", write each point that waits on an open question or that the story does not
-answer as `[GAP: <question>]`, never as a guessed answer.
+answer as `[GAP: <question>]`, never as a guessed answer. When an item questions a value the
+story states, the proposal replaces that value with `[GAP]`, even though the story gives it. When
+any value of the right kind will do, such as an id that does not exist or a string that is not a
+UUID, the proposal may give one; a value someone has to decide stays `[GAP]`.
 
 "Proposed story" holds every field, format and item of test data the story gives, so it can
 replace the description and lose nothing. Never point it at the current description for any of

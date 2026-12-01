@@ -102,5 +102,5 @@ Apply the rules of the service's context, under Service context.
 ## How to raise a standards item
 
 - Raise an item when the ticket conflicts with a standard, or is silent on one that its change clearly touches. Cite the standard and link it, e.g. *(Defra branding)*, *(GDS: error summary)*, *(WCAG 2.2 AA)*, *(Service Standard 5)*.
-- An approved design doesn't override a standard. If the Figma frame uses something that isn't allowed (e.g. the GOV.UK crown on a service not on a GOV.UK domain), raise it as a compliance question for UCD.
+- An approved design doesn't override a standard. If the design frame uses something that isn't allowed (e.g. the GOV.UK crown on a service not on a GOV.UK domain), raise it as a compliance question for UCD.
 - If the design already meets the standard, don't raise anything. Standards are a check, not a reason to pad the list.

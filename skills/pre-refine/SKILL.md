@@ -1,0 +1,100 @@
+---
+name: pre-refine
+description: >
+  Review one or more Jira stories before a refinement session. Reads each story and its
+  neighbours (epic siblings, links, clones, unlinked stories on the same subject), checks it for
+  untestable scenarios, undeclared dependencies, moving designs, stale or contradictory criteria,
+  missing states, unclear scope, test data, API outcomes, fields and negative cases, and against
+  the Government Service Standard, the GOV.UK Design System, WCAG 2.2 AA and Defra standards when
+  it changes a screen. Returns per story a verdict, at most five evidenced items, the open
+  questions, and the story rewritten in a common template as a proposal. Use whenever a BA, PO, QA
+  or developer wants a story checked before refinement, for example "pre-refine ABC-123", "is this
+  story ready for refinement", "review this story before refinement", "rewrite this story in the
+  template". Turning a refined story into a spec is the spec-clarify skill's, not this one's.
+---
+
+# Pre-refine
+
+The aim is to find, before refinement, what would otherwise surface in development or test, so
+the refinement session is spent deciding rather than discovering problems. The output is for the
+BA or PO: what must change, the open questions, and the story rewritten in the template as a
+proposal.
+
+This skill needs no Repo profile, `AGENTS.md` or session-start hook. It runs from any folder,
+inside or outside a repository, in Claude Code and in Codex. Never stop because a Repo profile is
+missing.
+
+## Steps
+
+1. **Read the target story in full**: the description, the acceptance criteria or scenarios
+   wherever they are written, comments, links, status history and attachment names, and when the
+   criteria were written. You need that date in step 3 to tell whether a sibling's decision came
+   after them. A story given as a rough idea or a one-liner still goes through every step; its
+   verdict is Not ready and the proposed story shows what it needs.
+2. **Ask once for the team's sources**: where the team keeps its API contract pages, data model
+   and decision records (Confluence pages, a docs repo, or none), unless the user has given them
+   in this conversation. Ask once per conversation, not once per story. Read the ones the story
+   touches, the same way Jira is read.
+3. **Read the neighbours**:
+   - the parent epic's children that are in progress, in test, recently done, or about the same
+     endpoint, screen or journey; about five to ten is enough;
+   - linked stories, and the source story when this one is a clone;
+   - one or two text searches on the story's key nouns over the last 60 days, because related
+     stories are often unlinked and outside the epic.
+
+   Look for overlap, later decisions, research still running, sibling test failures, and
+   in-flight stories changing the same contract or journey.
+4. **Run the checks** in [The checks](#the-checks).
+5. **Standards**, only for a story that changes a screen, its content or its branding. Read
+   [references/standards.md](references/standards.md) and apply the sections for what the story
+   touches. Take the service context (on a GOV.UK domain or not, staff-facing or public) from the
+   story or its design. When neither settles it, ask the user. State the service context you used.
+6. **Repositories**, only when the user asks for them.
+7. **Write the output**, one block per story.
+
+When the user asks to pre-refine an example, for example "pre-refine the example
+`api-story.md`", read that file in this skill's `examples/` folder as the story, not Jira. Its
+key and site are made up. Compare your output with the matching `-expected.md` file only when the
+user asks.
+
+## The checks
+
+Raise an item only with evidence: quote the story, cite a sibling key, or link a page or file. If
+the story already meets a check, say nothing. Each item cites the check it came from, for example
+*(untestable scenario)*.
+
+### Every story
+
+1. **Untestable scenario:** could a tester who was not at refinement mark each scenario pass or
+   fail? One behaviour, a complete Given, one action, one observable outcome.
+2. **Undeclared dependency:** stories that must land first or alongside, and whether they are
+   linked; a migration, configuration change or feature flag the story needs.
+3. **Moving requirement or design:** the rule, design or research behind it is not signed off, or
+   the design is a screenshot or a whole file rather than a link to a specific frame.
+4. **Stale or contradictory:** a sibling recorded a decision after these criteria were written; a
+   sibling already delivers one of them; the story disagrees with the contract page, the data
+   model, a decision record or itself.
+5. **Missing states:** empty, error, zero, partial, cancelled, resubmitted, retry.
+6. **Unclear scope edge:** no Out of scope line, or an excluded part with no story that owns it.
+7. **Hidden behaviour or contract change:** what must stay the same, and which consumers change.
+8. **Test environment and data:** the environment, data, roles and flags each scenario needs.
+   A credential in a story or comment is flagged to be removed and rotated, never repeated.
+
+### API stories
+
+9. **Outcome not stated:** a scenario without the status and what comes back.
+10. **Fields not named:** required and optional fields, and their formats, are not named.
+11. **Missing negative cases:** unknown id, invalid input, not authorised, duplicate.
+12. **Vague words:** a term such as "latest", "valid" or "the correct state" that the story does
+    not define.
+
+### Stories that change a screen
+
+13. **No accessibility, performance or security line:** one line on each, or "not applicable".
+    Never apply this check to a story that changes no screen.
+
+Decide the story type (API, screen, or both) from the story's content, and say which you used.
+Links to specific design frames are the spec for layout, so do not ask for colours or sizes in the
+scenarios; text, link destinations and behaviour in each state still need writing out, because a
+frame does not show them. The proposed story follows
+[references/story-template.md](references/story-template.md), and the checks aim at that shape.

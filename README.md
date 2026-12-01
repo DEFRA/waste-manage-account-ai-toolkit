@@ -25,8 +25,8 @@ user, with no dialog. Both work in every Claude Code version with plugins; the o
 `--marketplace` flag on `plugin install` exists only in recent versions. Start a new Claude Code session afterwards. The `/plugin` commands inside
 a session do the same through a dialog.
 
-Claude Code then takes updates from this repo. The skills run as `/wma-ai-toolkit:<skill>`, for
-example `/wma-ai-toolkit:commit`.
+The skills run as `/wma-ai-toolkit:<skill>`, for example `/wma-ai-toolkit:commit`. To take a
+change merged here, see [Update the toolkit](#update-the-toolkit).
 
 ## Install for Codex
 
@@ -38,8 +38,99 @@ bash install.sh
 `install.sh` clones the toolkit to
 `${XDG_DATA_HOME:-$HOME/.local/share}/waste-manage-account-ai-toolkit` and links each skill into
 `~/.agents/skills`, and links the toolkit itself at `~/.wma-ai-toolkit`, the fixed path a repo's
-`AGENTS.md` gives Codex for `shared-instructions.md`. Run `bash install.sh` again to update. The skills run as `$<skill>`, for
-example `$commit`.
+`AGENTS.md` gives Codex for `shared-instructions.md`. The skills run as `$<skill>`, for example
+`$commit`. To take a change merged here, see [Update the toolkit](#update-the-toolkit).
+
+## Update the toolkit
+
+Claude Code and Codex each keep their own copy of the toolkit on your machine. A change merged
+here reaches you only when that copy is updated, and a session that is already open keeps the
+copy it started with.
+
+### Update now
+
+Run this in a terminal. For Claude Code, run it from the folder of a repo
+that uses the toolkit, so the repo's own install is updated too:
+
+```bash
+claude plugin marketplace update waste-manage-account-ai-toolkit && claude plugin update wma-ai-toolkit@waste-manage-account-ai-toolkit --scope user && claude plugin update wma-ai-toolkit@waste-manage-account-ai-toolkit --scope project
+```
+
+For Codex, from any folder:
+
+```bash
+bash ~/.wma-ai-toolkit/install.sh
+```
+
+Then start a new session. In an open Claude Code session, `/reload-plugins` loads the new copy
+instead.
+
+### Claude Code
+
+The command above does three things:
+
+1. `claude plugin marketplace update` fetches the latest `main` of this repo. It updates no
+   plugin by itself.
+2. `--scope user` updates the install from [Install for Claude Code](#install-for-claude-code).
+3. `--scope project` updates the install that a consuming repo's `.claude/settings.json`
+   enables. Claude Code records it per repo folder, so run the command again from another
+   consuming repo if that one still has the old copy.
+
+Each update prints one of:
+
+- `Plugin "wma-ai-toolkit" updated from <old> to <new> ... Restart to apply changes.`
+- `wma-ai-toolkit is already at the latest version (<version>).`
+
+**Automatic updates.** A repo onboarded with [templates/settings.json](templates/settings.json)
+turns on auto-update for this marketplace once you trust the repo's folder. After your first
+message in a session, Claude Code waits up to ten minutes, updates the plugin and shows
+`Plugin updated: wma-ai-toolkit · Run /reload-plugins to apply`. Run `/reload-plugins`, or let
+the next session pick it up. Auto-update does not run when `DISABLE_AUTOUPDATER=1`,
+`DISABLE_UPDATES=1` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` is set, unless
+`FORCE_AUTOUPDATE_PLUGINS=1` is set too.
+
+**Inside a session.** Run `/plugin`, open the **Marketplaces** tab, select
+`waste-manage-account-ai-toolkit` and choose **Update marketplace**. The same menu turns
+auto-update on or off. To update the plugin alone, open the **Installed** tab, select
+`wma-ai-toolkit` and choose **Update now**.
+
+### Codex
+
+`install.sh` pulls the latest `main` into its clone and links the skills again. `~/.wma-ai-toolkit`
+points at that clone, so the command works wherever you first downloaded `install.sh`. It prints
+`Already up to date.` or the pulled changes, then `Installed <n> skills to ~/.agents/skills`.
+Codex has no automatic update: its copy changes only when you run the command.
+
+### Ask your tool to do it
+
+You can paste one of these prompts into a session instead. Start a new session afterwards, or in
+Claude Code run `/reload-plugins`.
+
+Claude Code, opened in a repo that uses the toolkit:
+
+```text
+Update the wma-ai-toolkit plugin. Run `claude plugin marketplace update waste-manage-account-ai-toolkit`, then `claude plugin update wma-ai-toolkit@waste-manage-account-ai-toolkit --scope user` and `claude plugin update wma-ai-toolkit@waste-manage-account-ai-toolkit --scope project`. Then run `claude plugin list` and tell me the wma-ai-toolkit version for each scope.
+```
+
+Codex:
+
+```text
+Run `bash ~/.wma-ai-toolkit/install.sh` to update the Manage Account AI toolkit, then run `git -C ~/.wma-ai-toolkit log -1 --oneline` and tell me the commit it shows.
+```
+
+Codex needs network access for the pull, so it may ask you to approve the command.
+
+### Check which version you have
+
+The latest commit on `main`:
+
+```bash
+git ls-remote https://github.com/DEFRA/waste-manage-account-ai-toolkit.git main
+```
+
+In Claude Code, `claude plugin list` shows `Version:` for each scope: the first 12 characters of
+the commit the plugin came from. In Codex, `git -C ~/.wma-ai-toolkit log -1 --oneline` shows the
+commit. Either should match the start of the commit `git ls-remote` prints.
 
 ## Onboard a repo
 
@@ -62,7 +153,8 @@ example `$commit`.
 
 A change to a skill or rule is a reviewed pull request to this repo. Releases are tagged, so a bad
 change can be reverted in one place. A merged change reaches every consuming repo with no pull
-request there.
+request there, once each developer's copy is updated as
+[Update the toolkit](#update-the-toolkit) says.
 
 ## Test a change to the toolkit
 

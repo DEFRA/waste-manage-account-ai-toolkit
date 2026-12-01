@@ -198,6 +198,10 @@ The verdict is Ready when "Needed before refinement" is empty, and Not ready oth
 In "Proposed story", write each point that waits on an open question or that the story does not
 answer as `[GAP: <question>]`, never as a guessed answer.
 
+"Proposed story" holds every field, format and item of test data the story gives, so it can
+replace the description and lose nothing. Never point it at the current description for any of
+them.
+
 A credential found in a story or comment goes under "Found on the way", flagged to be removed and
 rotated. Never repeat the credential itself, in the output or anywhere else.
 

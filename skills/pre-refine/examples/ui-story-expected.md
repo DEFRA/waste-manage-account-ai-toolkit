@@ -39,10 +39,19 @@ and failed-save states are not written.
 notices from the service reach the right inbox.
 
 ### Context
-An admin sees the contact email on the "Organisation details" page but cannot change it; they
+The service is public-facing and runs on a GOV.UK domain, at
+`https://example-returns.service.gov.uk`. An admin sees the contact email on the "Organisation details" page but cannot change it; they
 phone the helpdesk. This story adds a "Contact email" page, reached from the "Change" link next to
 the contact email. It saves through `PUT /organisations/{organisationId}/contact` (ABC-109), which
-does not change. Field and test data as in the current description.
+does not change.
+
+The page has one field:
+
+- "Contact email", required: an email address, at most 254 characters.
+
+Test data: in the test environment, the user `admin.one@example.com` has the role
+`organisation.admin` for the organisation "Example Ltd", whose contact email is
+`old@example.com`.
 
 Design: [GAP: which frame of the design file is signed off?]
 

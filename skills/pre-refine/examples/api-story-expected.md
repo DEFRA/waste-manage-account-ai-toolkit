@@ -43,7 +43,23 @@ can show its current figures without listing every report.
 Clients list every report with `GET /organisations/{organisationId}/reports` (ABC-099) and pick one
 themselves. This story adds `GET /organisations/{organisationId}/reports/latest`, a new endpoint,
 so no existing consumer changes. "Latest" means [GAP: the latest `period` or the latest
-`submittedAt`?]. Fields, formats and test data as in the current description.
+`submittedAt`?].
+
+Request:
+
+- `organisationId`, path, required: a UUID.
+
+Response body fields, all required:
+
+- `reportId`: a UUID.
+- `period`: the reporting period, `YYYY-MM`.
+- `submittedAt`: an ISO 8601 date-time in UTC.
+- `status`: `submitted` or `accepted`.
+- `downloadUrl`: an absolute URL to the report as a PDF.
+
+Test data: in the test environment, organisation `0b6f3c1e-5a2d-4e8f-9c71-2d4a6b8e0f13` has reports
+for `2026-08` and `2026-09`, and organisation `9d2e7a40-1c3b-4f65-8a09-5e7c1b3d2f88` has none. A
+client with the role `reports.read` calls the endpoint.
 
 ### Scenarios
 1. Get the latest report

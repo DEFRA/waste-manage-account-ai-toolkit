@@ -38,8 +38,28 @@ Clients list the contacts of an organisation with `GET /organisations/{organisat
 (ABC-121), but only the helpdesk can add one. This story adds
 `POST /organisations/{organisationId}/contacts`, a new endpoint that writes to the existing
 contacts table without a column change, so no existing consumer changes and no migration,
-configuration change or feature flag is needed. Fields, formats, error codes and test data as in
-the current description.
+configuration change or feature flag is needed.
+
+Request:
+
+- `organisationId`, path, required: a UUID.
+- `name`, body, required: a string of 1 to 100 characters.
+- `email`, body, required: an email address of at most 254 characters. Two emails that differ
+  only in letter case are the same email.
+- `phone`, body, optional: a UK number in E.164 format, `+44` followed by 10 digits.
+
+Response body fields on 201:
+
+- `contactId`: a UUID.
+- `name`, `email`: as sent.
+- `phone`: as sent; absent when not sent.
+- `createdAt`: an ISO 8601 date-time in UTC.
+
+Error response body: `{ "code": "<code>" }`, with the code each scenario names.
+
+Test data: in the test environment, organisation `4c8e2f6a-3b1d-4a7e-9f02-6d5b8c1e3a47` has one
+contact, `sam@example.com`. A client with the role `contacts.write` calls the endpoint unless a
+scenario says otherwise.
 
 ### Scenarios
 1. Add a contact

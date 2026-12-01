@@ -364,7 +364,9 @@ load_branch_options() {
 
 load_git_position() {
     local counts
-    upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2> /dev/null || true)
+    # When the upstream branch is gone from origin, rev-parse fails but still
+    # prints '@{upstream}', so its output counts only when it succeeds.
+    upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2> /dev/null) || upstream=""
     unpushed=""
     [[ -z $upstream ]] || unpushed=$(git rev-list --count "$upstream..HEAD")
     ahead_of_main="" behind_main=""

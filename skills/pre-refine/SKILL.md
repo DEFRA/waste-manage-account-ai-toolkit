@@ -98,3 +98,50 @@ Links to specific design frames are the spec for layout, so do not ask for colou
 scenarios; text, link destinations and behaviour in each state still need writing out, because a
 frame does not show them. The proposed story follows
 [references/story-template.md](references/story-template.md), and the checks aim at that shape.
+
+## Reading Jira
+
+When the user gives a bare key and no story URL, ask once for the Jira site, for example
+`https://<site>.atlassian.net`, and build every story link from it. Read Jira in this order, and
+use the first that works:
+
+1. **Claude in Chrome**, when its tools are available: the user's own Chrome, already signed in.
+2. **The built-in browser**, when its tools are available: open the Jira site. If a sign-in page
+   shows, ask the user to sign in there, and wait.
+3. **Pasting**: ask the user to paste the story, its comments and the neighbours it names.
+
+A tool without browser tools, such as Codex, starts at pasting.
+
+In a browser, read the Jira REST API's JSON pages, which the signed-in session can open:
+`/rest/api/3/issue/<key>?expand=changelog` for a story with its status history, and
+`/rest/api/3/search/jql` for the neighbour searches. When a JSON page does not open, read the
+story's page text instead. Read the team's Confluence pages from step 2 the same way.
+
+Never ask for a token in chat. Never enter a password: the user signs in.
+
+Only read Jira, unless the user asks in this conversation for a comment to be posted or the story
+to be updated. Then show the exact text and wait for a yes. Post with a call to Jira's REST API
+from the signed-in tab, not by typing into the Jira editor:
+
+1. Check which account is signed in with `/rest/api/3/myself`, and say so.
+2. Post the comment, or update the description, with the REST API.
+3. Read it back, and confirm it matches the text you showed.
+
+## Repositories
+
+Off by default: a story is written for the BA and PO, not about code. Read repositories only when
+the user asks, for example "pre-refine ABC-123 with code", or names a repository. Then read the
+repositories the story names, or the current folder when it is a git repository. When neither
+gives one, ask which to read.
+
+Answer only two questions:
+
+- **Is this already true today?** The text, route, field or endpoint a scenario describes already
+  exists.
+- **Is the data there?** An endpoint or field already provides what a scenario shows.
+
+Read repositories read-only with `gh` and `git`, in a shallow clone under
+`${XDG_CACHE_HOME:-$HOME/.cache}/wma-pre-refine/repos/<owner>/<repo>`. Never write in the current
+folder and never push. A finding about code goes to the questions for Dev, never into the proposed
+story. For a repository you cannot reach, write the line
+`Not checked: <repo> (<how to get access>)`, so a missing check never reads as a clean result.

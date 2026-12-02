@@ -345,6 +345,22 @@ has_line() {
   has_line "size_accepted=no"
 }
 
+@test "status reads a table with no header row by position" {
+  write_profile '| Specs folder | `specs/` |' '| Gate prerequisites | `make deps` |'
+  mkdir -p specs
+  printf '# Spec\n\n### Work breakdown\n\n| 1 | Add the thing | A test of the thing |\n' > specs/0001-x.md
+  commit_fixture
+
+  run "$SLICE" status 1 1
+
+  [ "$status" -eq 0 ]
+  has_line "slice_work=Add the thing"
+  has_line "slice_verified_by=A test of the thing"
+  has_line "slice_criteria="
+  has_line "slice_size="
+  has_line "size_accepted=no"
+}
+
 @test "status prints a last Verified by cell that holds a pipe whole" {
   write_profile '| Specs folder | `specs/` |' '| Gate prerequisites | `make deps` |'
   write_breakdown specs/0001-x.md \

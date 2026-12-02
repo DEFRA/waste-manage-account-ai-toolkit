@@ -53,8 +53,8 @@ missing.
 7. **Check the draft** before writing it out:
    - For each `[GAP]` and open question, find the scenario or Context line it affects, and make
      sure the proposal states no value there.
-   - For each item, point to the quoted words that show the problem. If the quote only names the
-     topic, drop the item.
+   - For each item, point to the quoted words that show the problem, or, for something missing,
+     name what is missing and where it would be. If the quote only names the topic, drop the item.
    - Make sure each open question traces back to an item. Drop any question that does not.
    - Make sure the proposal adds no header, status, format or value that the story, an open
      question or a standard applied in step 5 does not give.
@@ -190,16 +190,18 @@ After the story blocks, write:
 
 Rules:
 
-- **Two groups.** "Needed before refinement" holds what would stop the team deciding: an
-  untestable scenario, a contradiction, an undeclared dependency, a missing negative case for an
-  API story, a vague word that decides a scenario's outcome, and a missing empty, error or failed
-  state of a required field or action. Everything else is "Worth considering".
+- **Two groups.** "Needed before refinement" holds what the team could not decide without, for
+  example: an untestable scenario, a contradiction, an undeclared dependency, a missing negative
+  case for an API story, a vague word that decides a scenario's outcome, a missing empty, error or
+  failed state of a required field or action, or a design that is not signed off. Everything else
+  is "Worth considering".
 - **At most five items** per story across both groups, the most important first. When more were
   found, a line says how many more and which checks they came from.
 - **Evidence only.** An item quotes the story, cites a sibling key, or links a page or file. If the
   story already meets a check, say nothing. Evidence shows the problem, not just the topic:
   quoting a field shows the field exists, not that it has a missing dependency. With no words that
-  show the problem, there is no item.
+  show the problem, there is no item. For something missing, name what is missing and where it
+  would be; that counts as evidence.
 - **One check per item.** Each item comes from one check. A second check's finding is its own
   item, and counts toward the five.
 - **Questions and proposals apart.** An open question is only a question, with its source linked

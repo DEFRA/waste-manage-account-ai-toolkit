@@ -87,13 +87,13 @@ scenario says otherwise.
    **Given** organisation `4c8e2f6a-3b1d-4a7e-9f02-6d5b8c1e3a47` has no contact with the email
    `jo@example.com`
    **When** the client posts
-   `{ "name": "Jo Bloggs", "email": "jo@example.com", "phone": "+441234567890" }`
+   `{ "name": "Jo Bloggs", "email": "jo@example.com", "phone": "+441632960123" }`
    **Then** the service returns 201 with a body that holds a new `contactId`, the `name`, `email`
    and `phone` sent, and `createdAt`
 9. Phone not in E.164 format
    **Given** organisation `4c8e2f6a-3b1d-4a7e-9f02-6d5b8c1e3a47`
    **When** the client posts
-   `{ "name": "Jo Bloggs", "email": "jo@example.com", "phone": "01234 567890" }`
+   `{ "name": "Jo Bloggs", "email": "jo@example.com", "phone": "01632 960123" }`
    **Then** the service returns 400 with the body `{ "code": "INVALID_PHONE" }`
 
 ### Out of scope

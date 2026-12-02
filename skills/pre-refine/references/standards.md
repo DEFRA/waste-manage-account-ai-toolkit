@@ -89,7 +89,7 @@ Apply the rules of the service's context, under Service context.
 ### Backend, API and data changes
 
 - **Defra software development standards:** coding, API, database, packaging and deployment. A deviation is an architectural exception and should be named in the ticket, not discovered in review.
-- **Security and privacy (Service Standard point 9):** changes to auth, roles, sessions or data exposure need a security line in the ACs, and a note for the team's Definition of Done Security Impact Check.
+- **Security and privacy (Service Standard point 9):** changes to auth, roles, sessions or data exposure need a security line in the ACs.
 
 ### Service Standard points that most often apply to a story
 

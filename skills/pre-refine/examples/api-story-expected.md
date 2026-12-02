@@ -33,6 +33,8 @@ missing and "latest" is not defined.
 - What status and body does the service return for an unknown `organisationId`, an invalid
   `organisationId` and a client without `reports.read`? (Dev)
   [Contract page](https://example.atlassian.net/wiki/spaces/ABC/pages/101/Reports+API)
+- What status does following the `downloadUrl` return with the PDF? (Dev)
+  [ABC-101 Scenarios](https://example.atlassian.net/browse/ABC-101)
 
 **Proposed story** (a proposal: nothing here answers an open question)
 
@@ -71,7 +73,7 @@ client with the role `reports.read` calls the endpoint.
    **Given** the client holds the `downloadUrl` of the latest report of organisation
    `0b6f3c1e-5a2d-4e8f-9c71-2d4a6b8e0f13`
    **When** the client follows the `downloadUrl`
-   **Then** the service returns the report as a PDF
+   **Then** the service returns [GAP: which status?] with the report as a PDF
 3. Report fields
    **Given** organisation `0b6f3c1e-5a2d-4e8f-9c71-2d4a6b8e0f13` has reports for `2026-08` and
    `2026-09`
@@ -106,6 +108,7 @@ client with the role `reports.read` calls the endpoint.
 - Is the latest report the one with the latest `period` or the latest `submittedAt`? (PO)
 - What status and body does the service return for an unknown `organisationId`, an invalid
   `organisationId` and a client without `reports.read`? (Dev)
+- What status does following the `downloadUrl` return with the PDF? (Dev)
 
 **Found on the way**
 - Nothing.

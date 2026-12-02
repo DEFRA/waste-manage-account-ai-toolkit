@@ -96,6 +96,9 @@ The bullets that follow are replaced by these. Each starts with the bold label s
   - over the guide with no sensible seam: keep the slice whole and write the reason in its Size
     cell after the marker `over the guide:`;
   - never split only to reach a number, and never split one behaviour across two pull requests;
+  - within the guide with a seam: split when the two sides are reviewed apart; work the author
+    reviews as one decision stays one slice, and the line above the table names the seams kept
+    together and why;
   - small work stays one slice: nothing says a spec has two or three;
   - a slice with nothing of its own to verify is folded into its neighbour.
 
@@ -103,7 +106,9 @@ The bullets that follow are replaced by these. Each starts with the bold label s
 - **One test level per rule.** Verified by names, for each rule the slice delivers, the test
   level that holds the rule's full set of cases, one case at the level above that proves the
   wiring, and the slowest level only for what needs the real dependency. The levels are the
-  Repo profile's `Test projects`.
+  testing pyramid's in `rules/shared/quality-assurance.md`: unit, integration and end to end.
+  For each level it uses, Verified by names the entry in the Repo profile's `Test projects` that
+  holds it.
 - **Work says what the slice builds and where it stops.** Kept, with one addition: when the
   slice leaves behaviour that a later slice completes, Work names that interim behaviour and the
   slice that completes it.
@@ -160,9 +165,10 @@ slice kept whole with an `over the guide:` reason. The example names no stack, r
 
 ### slice.sh reads the table by header
 
-`read_slice` in `skills/slice-deliver/scripts/slice.sh` finds the table's header row, the first
-row in "### Work breakdown" whose first cell is `Slice`, and reads a slice's cells by header name,
-ignoring case and surrounding spaces:
+`read_slice` in `skills/slice-deliver/scripts/slice.sh` finds the header row of the table the
+slice's row is in, the last row above it in "### Work breakdown" whose first cell is `Slice`, and
+reads a slice's cells by header name, ignoring case and surrounding spaces. A header row in an
+earlier table, such as a format example in a code block, is never used for a later table:
 
 | Header | Fact printed by `status` |
 |---|---|
@@ -248,14 +254,14 @@ the `generic` review lens.
 
 One pull request. The change has three seams (the script, the slicing rules, the exception) and
 the author keeps it whole: it is one decision about how work is sliced, and the rules, the table
-and the exception are reviewed against each other. Criterion 15 holds for the whole change.
+and the exception are reviewed against each other. Criterion 16 holds for the whole change.
 
 The table below is in the new format, as its first use. Until this change merges, `slice.sh`
 reads it by position: Work is right and the three later cells are joined into `slice_verified_by`.
 
 | Slice | Work | Criteria | Size | Verified by |
 |---|---|---|---|---|
-| 1 | Everything above: `read_slice` and the `status` facts in `slice.sh`; phases 7 and 8 and "Do and do not" in `skills/spec-clarify/SKILL.md`, and its README with the worked example; `skills/slice-deliver/SKILL.md` and README; `skills/pr-preflight/SKILL.md` and README; `skills/pr-review/SKILL.md` and README; `rules/shared/git-workflow.md`, `ai-assisted-development.md` and `quality-assurance.md`; both pull request templates; `check_slicing_rules` in `verify.sh`. No interim behaviour. | 1 to 15 | near the guide | `tests/slice.bats` holds the full cases for reading the table: criteria 1 to 6. `tests/verify.bats` holds the full cases for the text checks: criteria 7 to 14. No level above either: the skills' text is read by a person, see the manual checks in Notes. Criterion 15: both gate commands. |
+| 1 | Everything above: `read_slice` and the `status` facts in `slice.sh`; phases 7 and 8 and "Do and do not" in `skills/spec-clarify/SKILL.md`, and its README with the worked example; `skills/slice-deliver/SKILL.md` and README; `skills/pr-preflight/SKILL.md` and README; `skills/pr-review/SKILL.md` and README; `rules/shared/git-workflow.md`, `ai-assisted-development.md` and `quality-assurance.md`; both pull request templates; `check_slicing_rules` in `verify.sh`. No interim behaviour. | 1 to 16 | near the guide | `tests/slice.bats` holds the full cases for reading the table: criteria 1 to 7. `tests/verify.bats` holds the full cases for the text checks: criteria 8 to 15. No level above either: the skills' text is read by a person, see the manual checks in Notes. Criterion 16: both gate commands. |
 
 ## Acceptance Criteria
 
@@ -267,21 +273,22 @@ reads it by position: Work is right and the three later cells are joined into `s
 - [ ] 4. Negative: with a Size cell holding no marker, or `over the guide:` with nothing after it, it prints `size_accepted=no`.
 - [ ] 5. Negative: with a three-column `| Slice | Work | Verified by |` table, it prints the same `slice_work` and `slice_verified_by` as before this change, `slice_criteria=` and `slice_size=` empty, and `size_accepted=no`.
 - [ ] 6. Negative: with a Verified by cell that itself holds a `|`, as the last column, the whole cell is printed in `slice_verified_by`.
+- [ ] 7. Negative: with a "### Work breakdown" section that holds a format example in a code block whose header row has another column order above the real table, it prints the values from the real table's cells.
 
 `verify.sh`, on a copy of the repo in `tests/verify.bats`:
 
-- [ ] 7. It prints `PASS` on an unchanged copy.
-- [ ] 8. It fails, naming the label, when `skills/spec-clarify/SKILL.md` lacks any one of the six rule labels.
-- [ ] 9. It fails when `skills/spec-clarify/SKILL.md` holds `Do not over-slice` or `prefer fewer`.
-- [ ] 10. It fails when `skills/spec-clarify/SKILL.md` lacks the header row `| Slice | Work | Criteria | Size | Verified by |`.
-- [ ] 11. It fails, naming the file, when the marker `over the guide:` is missing from `skills/slice-deliver/SKILL.md`, `skills/pr-preflight/SKILL.md`, `skills/pr-review/SKILL.md`, `skills/spec-clarify/SKILL.md`, `skills/slice-deliver/scripts/slice.sh` or `rules/shared/git-workflow.md`.
-- [ ] 12. It fails when `rules/shared/quality-assurance.md` lacks `**One level per rule.**`.
-- [ ] 13. Negative: it still fails when the worked example in `skills/spec-clarify/README.md` holds a repo-specific token from `FORBIDDEN_TOKENS`.
-- [ ] 14. Negative: a label present only in `skills/spec-clarify/README.md`, not in `SKILL.md`, does not satisfy criterion 8.
+- [ ] 8. It prints `PASS` on an unchanged copy.
+- [ ] 9. It fails, naming the label, when `skills/spec-clarify/SKILL.md` lacks any one of the six rule labels.
+- [ ] 10. It fails when `skills/spec-clarify/SKILL.md` holds `Do not over-slice` or `prefer fewer`.
+- [ ] 11. It fails when `skills/spec-clarify/SKILL.md` lacks the header row `| Slice | Work | Criteria | Size | Verified by |`.
+- [ ] 12. It fails, naming the file, when the marker `over the guide:` is missing from `skills/slice-deliver/SKILL.md`, `skills/pr-preflight/SKILL.md`, `skills/pr-review/SKILL.md`, `skills/spec-clarify/SKILL.md`, `skills/slice-deliver/scripts/slice.sh` or `rules/shared/git-workflow.md`.
+- [ ] 13. It fails when `rules/shared/quality-assurance.md` lacks `**One level per rule.**`.
+- [ ] 14. Negative: it still fails when the worked example in `skills/spec-clarify/README.md` holds a repo-specific token from `FORBIDDEN_TOKENS`.
+- [ ] 15. Negative: a label present only in `skills/spec-clarify/README.md`, not in `SKILL.md`, does not satisfy criterion 9.
 
 The whole change:
 
-- [ ] 15. `./verify.sh` prints `PASS` and `bats tests/` passes, with every test that existed before the change passing unedited.
+- [ ] 16. `./verify.sh` prints `PASS` and `bats tests/` passes, with every test that existed before the change passing unedited.
 
 ## Out of Scope
 
@@ -315,6 +322,7 @@ The whole change:
 | slice-deliver guard | After the build, on the real diff, at stage 4: a stop only when the diff is over the size guide and the spec does not accept that for the slice. It extends the existing over-guide stop; no threshold against the estimate. The author's proposal of a check after the plan step was dropped because `ralph auto` runs plan and build as one run. Author, 2 December 2026. |
 | pr-preflight, pr-review, git-workflow.md | All three take the exception, so a slice the spec accepts is not blocked at preflight or flagged in review. Author, 2 December 2026. |
 | Gate checks | `verify.sh` pins six rule labels, the table header, the marker in the six files that use it, the absence of the replaced bullet, and the `quality-assurance.md` label. Wording under a label is free. Author, 2 December 2026. |
+| Follow-up clarifications | Three points from the review of pull request 14, after it merged: a seam within the guide is split only when its sides are reviewed apart, as this spec's own slicing already does; the test levels are the testing pyramid's, with `Test projects` naming where each lives, because a Repo profile lists projects, not levels; `read_slice` takes the header row of the slice's own table, because a spec can show a format example above its real table. Proposed 2 December 2026; the author to confirm in review. |
 | This spec's slicing | One slice, the author's choice over three (script, rules, exception), 2 December 2026. |
 | Earlier specs | No earlier toolkit spec decided the slicing rules this spec replaces: they arrived as skill text in slice 2 of `specs/0001-centralise-ai-skills-and-rules.md`, and the size guide's figure was proposed in `git-workflow.md` in November 2026. Spec 0001's decision that `spec-clarify` writes the Work breakdown stands. The three-column table used by specs 0001 to 0005 is superseded as the format for new specs; those specs are not edited. |
 | Type, priority, risk | Improvement, P2, medium. Proposed by the skill, 2 December 2026; the author to confirm in review. |
@@ -360,7 +368,8 @@ Medium.
 
 - Manual checks for the pull request, since no test reads the skills' prose:
   - With `claude --plugin-dir .`, run `spec-clarify` on an invented idea that has a refactor and
-    two groups of rules: the breakdown has a refactor slice first, a size band in each Size cell, and the final check is shown before the spec is written.
+    two groups of rules: the breakdown has a refactor slice first, a size band in each Size
+    cell, and the final check is shown before the spec is written.
   - Run `slice.sh status` on this spec: `slice_size` holds the Size cell and `size_accepted=no`.
   - Repeat the first check in Codex after `bash install.sh --dir .`.
 - The spec is reviewed as its own pull request before the build, so the build's pull request is

@@ -95,7 +95,7 @@ remove_text() {
     run ./verify.sh
 
     [ "$status" -eq 1 ]
-    [[ $output == *"FAIL: $skill lacks '$label'"* ]]
+    [[ $output == *"FAIL: $skill lacks '$label'"* ]] || false
     cp "$BATS_TEST_TMPDIR/SKILL.md" "$skill"
   done
 }
@@ -148,7 +148,7 @@ remove_text() {
     run ./verify.sh
 
     [ "$status" -eq 1 ]
-    [[ $output == *"FAIL: $file lacks 'over the guide:'"* ]]
+    [[ $output == *"FAIL: $file lacks 'over the guide:'"* ]] || false
     cp "$BATS_TEST_TMPDIR/saved" "$file"
   done
 }

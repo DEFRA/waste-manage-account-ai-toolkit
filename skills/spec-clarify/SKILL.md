@@ -146,9 +146,23 @@ alone:
   criteria the slice satisfies.
 - **Order is build order.** A slice may rely only on earlier slices, and every slice leaves main
   shippable: nothing needs a later slice to compile or pass the gate.
-- **Do not over-slice.** Split only for the size guide or for mixed concerns. Fold a slice with
-  nothing of its own to verify into its neighbour; prefer fewer, well-bounded slices to many small
-  ones, since each costs a review.
+- **Size is a check, not a target.** After the seams are found, judge each slice's size against
+  the size guide in `rules/shared/git-workflow.md` as a coarse band, tests included:
+  - over the guide with a seam: split at the seam;
+  - over the guide with no sensible seam: keep the slice whole and write the reason in its Size
+    cell after the marker `over the guide:`;
+  - never split only to reach a number, and never split one behaviour across two pull requests;
+  - within the guide with a seam: split when the two sides are reviewed apart; work the author
+    reviews as one decision stays one slice, and the line above the table names the seams kept
+    together and why;
+  - small work stays one slice: nothing says a spec has two or three;
+  - a slice with nothing of its own to verify is folded into its neighbour.
+
+  The Size cell holds one of three bands: `well within the guide`, `near the guide`, or
+  `over the guide: <reason>`. The band is a judgement, not a calculation: it counts tests as well
+  as production code, and comes from the code already read for the spec, with no further reading,
+  no command and no line count. A slice judged `near the guide` is a reason to look once more for
+  a seam, not a reason to split.
 - **Every acceptance criterion is covered by a slice.** Confirm the slices with the author before
   writing them.
 

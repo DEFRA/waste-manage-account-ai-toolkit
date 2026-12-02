@@ -57,7 +57,9 @@ missing.
      name what is missing and where it would be. If the quote only names the topic, drop the item.
    - Make sure each open question traces back to an item. Drop any question that does not.
    - Make sure the proposal adds no header, status, format or value that the story, an open
-     question or a standard applied in step 5 does not give.
+     question does not give. A scenario may add behaviour that a standard applied in step 5
+     requires, such as an error summary; the accessibility, performance and security lines stay
+     `[GAP]` unless the story gives them.
 8. **Write the output**, one block per story.
 
 When the user asks to pre-refine an example, for example "pre-refine the example
@@ -184,7 +186,8 @@ Write one block per story, in chat, with the story link built from the Jira site
 After the story blocks, write:
 
 - **Across stories**, only when items span the stories given.
-- **Found on the way**: things outside the stories, such as a credential pasted in a comment.
+- **Found on the way**, always, with "Nothing." when there is nothing: things outside the
+  stories, such as a credential pasted in a comment.
 - **How this was read**: the Jira access used, the sources read, the service context, and any
   repositories read or `Not checked:` lines.
 
@@ -203,7 +206,8 @@ Rules:
   show the problem, there is no item. For something missing, name what is missing and where it
   would be; that counts as evidence.
 - **One check per item.** Each item comes from one check. A second check's finding is its own
-  item, and counts toward the five.
+  item, and counts toward the five. Within one check, each scenario or finding is its own item:
+  two untestable scenarios are two items.
 - **Questions and proposals apart.** An open question is only a question, with its source linked
   inline. Proposed wording lives only in "Proposed story", marked as a proposal.
 - **Every scenario listed** under the pass-or-fail line, numbered as the story numbers them, or in

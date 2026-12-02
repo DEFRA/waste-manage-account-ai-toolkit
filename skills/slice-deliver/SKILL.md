@@ -71,6 +71,8 @@ When the table or one of these entries is absent, stop and report
   `status` again after each stage. Never skip a stage and never trust an earlier turn over the
   script.
 - **One slice per run.** Deliver the slice you were given and stop. Never start the next slice.
+- **Slicing is decided in the spec.** Never re-slice, never build part of a slice and never
+  merge two slices into one pull request. A slice that does not fit is the spec author's to change.
 - **Only `slice.sh run` starts ralph and makes the slice's branch.** Never call `ralph auto`,
   `ralph archive`, `ralph init` or `ralph clean` yourself: a plain `ralph auto` archives the plan
   of a slice that is half built. The script chooses between a fresh run, a resume and a continued
@@ -199,7 +201,12 @@ cannot be met without a decision.
 1. Compare the slice with what was built: `git diff --stat origin/main...HEAD`, or
    `git diff --stat <base>...HEAD` for a stacked slice (`base` is a branch name). A change to a
    path matched by `Frozen artefacts` that the slice's Work or Verified by cell does not name is a
-   stop.
+   stop. Also count the non-generated changed lines as `rules/shared/git-workflow.md` says.
+   - Over the size guide with `size_accepted=no` is a "Needs your decision" stop, before the
+     gate runs and before a pull request exists. The report gives the figure, the slice's Size
+     cell (`slice_size`, empty when the table has no Size column), and the two ways on: the
+     author re-slices the spec, or adds `over the guide: <reason>` to the slice's Size cell.
+   - Over the size guide with `size_accepted=yes` carries on: the spec accepts it.
 2. Run `Gate commands` in order, exactly as the Repo profile gives them.
 3. Any failure is a stop: name the failing tests and quote the first error. Do not change
    code or tests to make it pass.

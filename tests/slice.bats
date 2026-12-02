@@ -276,8 +276,8 @@ has_line() {
   commit_fixture
   git init --quiet --bare "$BATS_TEST_TMPDIR/origin.git"
   git remote add origin "$BATS_TEST_TMPDIR/origin.git"
-  git push --quiet --set-upstream origin HEAD:merged-story
-  git push --quiet origin --delete merged-story
+  git push --quiet --no-verify --set-upstream origin HEAD:merged-story
+  git push --quiet --no-verify origin --delete merged-story
   git fetch --quiet --prune origin
 
   run "$SLICE" status 1 1

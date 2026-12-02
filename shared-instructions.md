@@ -17,7 +17,7 @@ Where the two disagree, the repo wins. Never read a rule or a skill from a copy 
 
 ## Skills
 
-The toolkit's skills are `spec-clarify`, `slice-deliver`, `commit`, `pr-review` and `pr-preflight`; the tool lists each with its description. When a task matches one of them, follow the skill rather than improvising.
+The toolkit's skills are `pre-refine`, `spec-clarify`, `slice-deliver`, `commit`, `pr-review` and `pr-preflight`; the tool lists each with its description. When a task matches one of them, follow the skill rather than improvising.
 
 ## Rules
 

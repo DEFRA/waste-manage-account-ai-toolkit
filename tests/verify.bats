@@ -23,6 +23,33 @@ setup() {
   [[ $output == *"FAIL: skills/ contains the repo-specific token 'Api.Tests'"* ]]
 }
 
+@test "verify.sh fails when a skill contains the token 'PayCal'" {
+  echo "Read the PayCal liabilities first." >> skills/commit/SKILL.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/ contains the repo-specific token 'PayCal'"* ]]
+}
+
+@test "verify.sh fails when a skill contains the token 'eaflood'" {
+  echo "Open the eaflood dashboard." >> skills/commit/SKILL.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/ contains the repo-specific token 'eaflood'"* ]]
+}
+
+@test "verify.sh fails when a skill contains the token 'ECV-'" {
+  echo "Link the story ECV-12." >> skills/commit/SKILL.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/ contains the repo-specific token 'ECV-'"* ]]
+}
+
 @test "verify.sh fails when plugin.json is not valid JSON" {
   echo '{ "name": ' > .claude-plugin/plugin.json
 

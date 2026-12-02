@@ -41,6 +41,20 @@ bash install.sh
 `AGENTS.md` gives Codex for `shared-instructions.md`. Run `bash install.sh` again to update. The skills run as `$<skill>`, for
 example `$commit`.
 
+## Skills
+
+- [`pre-refine`](skills/pre-refine/README.md): reviews Jira stories before refinement and
+  proposes each story rewritten in a common template.
+- [`spec-clarify`](skills/spec-clarify/README.md): turns a refined story, bug or idea into a spec
+  by asking questions one topic at a time.
+- [`slice-deliver`](skills/slice-deliver/README.md): builds one slice of a spec with the ralph
+  loop and takes its pull request to ready for review.
+- [`commit`](skills/commit/SKILL.md): commits changes as atomic Conventional Commits.
+- [`pr-review`](skills/pr-review/README.md): reviews a colleague's pull request against its story,
+  its spec and the repo's standards, and reports to you.
+- [`pr-preflight`](skills/pr-preflight/README.md): checks your own pull request before review and
+  fixes the mechanical findings.
+
 ## Onboard a repo
 
 1. Copy [templates/AGENTS.md](templates/AGENTS.md) to the repo's `AGENTS.md` and fill in its

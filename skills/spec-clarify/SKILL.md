@@ -111,15 +111,31 @@ P0 critical (blocking), P1 high, P2 medium (default), P3 low, P4 backlog, with t
 Estimate the pull requests the work needs and write the Work breakdown table in every spec, also
 when the work is one pull request: the table then has one slice. The reader finds the number of
 pull requests in the same place in every spec, and "build slice 1 of spec NNNN" always works. A
-spec is one pull request when its non-generated change stays within the size guide in
-`rules/shared/git-workflow.md` and mixes no unrelated concerns; say so, with the estimate, in a
-line above the table. If it needs more, slice it: the spec stays one file and is never split into
+spec is one slice when its work is one coherent piece of behaviour; say so in a line above the
+table. If it needs more, slice it: the spec stays one file and is never split into
 child specs. Each slice is one pull request, built on its own and in order ("build slice 1 of spec
 NNNN"); when every slice is merged, the spec's development is complete. Write each slice to stand
 alone:
 
 - **One slice is still a table.** Its Work names what the pull request builds, as any slice does,
   and its Verified by names the test projects and every acceptance criterion.
+- **Seams first.** Look for a seam in the work before thinking about size. Go through this list in
+  order and use a seam only when the work has it:
+  1. a change to stored data or to a contract other code reads, with whatever keeps existing
+     behaviour working;
+  2. a refactor of existing code that the new behaviour needs, with no change in behaviour;
+  3. the thinnest path that works end to end: one input, one result;
+  4. one group of related rules at a time, added to that path;
+  5. behaviour that is not a rule: limits, timing, logging, access.
+
+  A count of acceptance criteria is a signal, never a limit: a slice that carries many is a
+  reason to look again for a seam.
+- **A slice owns behaviours, not files.** A rule and its tests land whole in one pull request,
+  never half in one and half in the next. A later slice may add to a file an earlier slice
+  created; when it has to rewrite that slice's lines, the seam is wrong.
+- **A refactor is its own slice.** A refactor of existing code that the new work needs comes
+  before the behaviour that needs it and changes no behaviour. Its Verified by says the existing
+  tests pass unedited.
 - **Slice a pull request, not a task.** A slice has its own observable result and its own tests.
   Never a "README", "tests" or "run the full suite" slice: documentation, tests and the full gate
   belong to every slice.

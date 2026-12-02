@@ -141,11 +141,17 @@ alone:
   belong to every slice.
 - **Work says what the slice builds and where it stops.** Name the files and types, and the
   Proposed Solution subsections it implements. Where a reader could expect more, say what is left
-  to a later slice.
-- **Verified by is provable.** Name the test project and the result it shows, and the acceptance
-  criteria the slice satisfies.
-- **Order is build order.** A slice may rely only on earlier slices, and every slice leaves main
-  shippable: nothing needs a later slice to compile or pass the gate.
+  to a later slice. When the slice leaves behaviour that a later slice completes, name that
+  interim behaviour and the slice that completes it.
+- **One test level per rule.** Verified by names, for each rule the slice delivers, the test
+  level that holds the rule's full set of cases, one case at the level above that proves the
+  wiring, and the slowest level only for what needs the real dependency. The levels are the
+  testing pyramid's in `rules/shared/quality-assurance.md`: unit, integration and end to end.
+  For each level it uses, Verified by names the entry in the Repo profile's `Test projects` that
+  holds it.
+- **Order is build order.** A slice may rely only on earlier slices. Every slice leaves main
+  passing the gate and safe to release. Behaviour that is incomplete until a later slice is
+  allowed only when Work names it.
 - **Size is a check, not a target.** After the seams are found, judge each slice's size against
   the size guide in `rules/shared/git-workflow.md` as a coarse band, tests included:
   - over the guide with a seam: split at the seam;
@@ -163,8 +169,10 @@ alone:
   as production code, and comes from the code already read for the spec, with no further reading,
   no command and no line count. A slice judged `near the guide` is a reason to look once more for
   a seam, not a reason to split.
-- **Every acceptance criterion is covered by a slice.** Confirm the slices with the author before
-  writing them.
+- **Final check.** Before writing the table: every acceptance criterion is in exactly one
+  slice's Criteria cell, except a criterion that holds for every slice, which the line above the
+  table names; every slice over the guide has its reason; and the author has confirmed the
+  slices.
 
 ### 8. Write the spec
 

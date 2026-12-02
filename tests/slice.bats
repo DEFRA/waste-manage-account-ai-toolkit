@@ -343,3 +343,45 @@ has_line() {
   has_line "slice_criteria="
   has_line "slice_size="
 }
+
+@test "status prints a last Verified by cell that holds a pipe whole" {
+  write_profile '| Specs folder | `specs/` |' '| Gate prerequisites | `make deps` |'
+  write_breakdown specs/0001-x.md \
+    '| Slice | Work | Criteria | Size | Verified by |' \
+    '| 1 | Add the thing | 1 to 3 | near the guide | a | b |'
+  commit_fixture
+
+  run "$SLICE" status 1 1
+
+  [ "$status" -eq 0 ]
+  has_line "slice_verified_by=a | b"
+}
+
+@test "status reads the real table, not a format example above it" {
+  write_profile '| Specs folder | `specs/` |' '| Gate prerequisites | `make deps` |'
+  mkdir -p specs
+  cat > specs/0001-x.md << 'SPEC'
+# Spec
+
+### Work breakdown
+
+```markdown
+| Slice | Size | Verified by | Criteria | Work |
+|-------|------|-------------|----------|------|
+| n | <size> | <tests> | <criteria> | <work> |
+```
+
+| Slice | Work | Criteria | Size | Verified by |
+|-------|------|----------|------|-------------|
+| 1 | Add the thing | 1 to 3 | near the guide | A test of the thing |
+SPEC
+  commit_fixture
+
+  run "$SLICE" status 1 1
+
+  [ "$status" -eq 0 ]
+  has_line "slice_work=Add the thing"
+  has_line "slice_criteria=1 to 3"
+  has_line "slice_size=near the guide"
+  has_line "slice_verified_by=A test of the thing"
+}

@@ -76,7 +76,8 @@ the story already meets a check, say nothing. Each item cites the check it came 
 ### Every story
 
 1. **Untestable scenario:** could a tester who was not at refinement mark each scenario pass or
-   fail? One behaviour, a complete Given, one action, one observable outcome.
+   fail? One behaviour, a complete Given, one action, one observable outcome. A scenario with no
+   Given, no When or no Then is No.
 2. **Undeclared dependency:** stories that must land first or alongside, and whether they are
    linked; a migration, configuration change or feature flag the story needs.
 3. **Moving requirement or design:** the rule, design or research behind it is not signed off, or
@@ -206,8 +207,9 @@ Rules:
   show the problem, there is no item. For something missing, name what is missing and where it
   would be; that counts as evidence.
 - **One check per item.** Each item comes from one check. A second check's finding is its own
-  item, and counts toward the five. Within one check, each scenario or finding is its own item:
-  two untestable scenarios are two items.
+  item, and counts toward the five. Each scenario that fails a check is its own item: two
+  untestable scenarios are two items. Cases missing under one check are one item that lists them:
+  an unknown id, an invalid id and a missing role are one *missing negative cases* item.
 - **Questions and proposals apart.** An open question is only a question, with its source linked
   inline. Proposed wording lives only in "Proposed story", marked as a proposal.
 - **Every scenario listed** under the pass-or-fail line, numbered as the story numbers them, or in

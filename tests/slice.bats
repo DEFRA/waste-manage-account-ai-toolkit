@@ -342,6 +342,7 @@ has_line() {
   has_line "slice_verified_by=A test of the thing"
   has_line "slice_criteria="
   has_line "slice_size="
+  has_line "size_accepted=no"
 }
 
 @test "status prints a last Verified by cell that holds a pipe whole" {
@@ -384,4 +385,44 @@ SPEC
   has_line "slice_criteria=1 to 3"
   has_line "slice_size=near the guide"
   has_line "slice_verified_by=A test of the thing"
+}
+
+@test "status accepts a Size cell that gives a reason after over the guide:" {
+  write_profile '| Specs folder | `specs/` |' '| Gate prerequisites | `make deps` |'
+  write_breakdown specs/0001-x.md \
+    '| Slice | Work | Criteria | Size | Verified by |' \
+    '| 1 | Add the thing | 1 to 3 | over the guide: one decision | A test of the thing |'
+  commit_fixture
+
+  run "$SLICE" status 1 1
+
+  [ "$status" -eq 0 ]
+  has_line "size_accepted=yes"
+}
+
+@test "status does not accept a Size cell without the marker" {
+  write_profile '| Specs folder | `specs/` |' '| Gate prerequisites | `make deps` |'
+  write_breakdown specs/0001-x.md \
+    '| Slice | Work | Criteria | Size | Verified by |' \
+    '| 1 | Add the thing | 1 to 3 | near the guide | A test of the thing |'
+  commit_fixture
+
+  run "$SLICE" status 1 1
+
+  [ "$status" -eq 0 ]
+  has_line "size_accepted=no"
+}
+
+@test "status does not accept over the guide: with no reason after it" {
+  write_profile '| Specs folder | `specs/` |' '| Gate prerequisites | `make deps` |'
+  write_breakdown specs/0001-x.md \
+    '| Slice | Work | Criteria | Size | Verified by |' \
+    '| 1 | Add the thing | 1 to 3 | over the guide: | A test of the thing |'
+  commit_fixture
+
+  run "$SLICE" status 1 1
+
+  [ "$status" -eq 0 ]
+  has_line "slice_size=over the guide:"
+  has_line "size_accepted=no"
 }

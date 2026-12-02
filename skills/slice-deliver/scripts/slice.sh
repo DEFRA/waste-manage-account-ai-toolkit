@@ -146,23 +146,42 @@ head_pull_request() {
     printf '%s' "$json" | jq -r '.[0] | "\(.state) \(.url)"'
 }
 
-# Prints slice_total, slice_work and slice_verified_by for one row of the
-# spec's "Work breakdown" table. slice_work is empty when the row is missing.
+# Prints slice_total, slice_work, slice_criteria, slice_size and slice_verified_by
+# for one row of the spec's "Work breakdown" table, reading cells by the nearest
+# header row above it, or by position when there is none. slice_work is empty
+# when the row is missing; slice_criteria and slice_size when the column is.
 read_slice() {
     local spec=$1 wanted=$2
     awk -v want="$wanted" '
         function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+        function by_position() {
+            work_col = 3; criteria_col = 0; size_col = 0; verified_col = 4; verified_last = 1
+        }
+        BEGIN { by_position() }
         /^### Work breakdown[ \t]*$/ { in_section = 1; next }
         in_section && /^(#|##|###) / { in_section = 0 }
         in_section && /^\|/ {
             n = split($0, cell, "|")
             id = trim(cell[2])
-            if (id ~ /^[0-9]+$/) {
+            if (tolower(id) == "slice") {
+                work_col = 0; criteria_col = 0; size_col = 0; verified_col = 0
+                for (i = 2; i < n; i++) {
+                    name = tolower(trim(cell[i]))
+                    if (name == "work") work_col = i
+                    else if (name == "criteria") criteria_col = i
+                    else if (name == "size") size_col = i
+                    else if (name == "verified by") verified_col = i
+                }
+                verified_last = (verified_col == n - 1)
+            } else if (id ~ /^[0-9]+$/) {
                 total++
                 if (id == want) {
-                    work = trim(cell[3])
-                    verified = cell[4]
-                    for (i = 5; i < n; i++) verified = verified "|" cell[i]
+                    work = work_col ? trim(cell[work_col]) : ""
+                    criteria = criteria_col ? trim(cell[criteria_col]) : ""
+                    size = size_col ? trim(cell[size_col]) : ""
+                    verified = verified_col ? cell[verified_col] : ""
+                    if (verified_col && verified_last)
+                        for (i = verified_col + 1; i < n; i++) verified = verified "|" cell[i]
                     verified = trim(verified)
                 }
             }
@@ -170,6 +189,8 @@ read_slice() {
         END {
             print "slice_total=" total + 0
             print "slice_work=" work
+            print "slice_criteria=" criteria
+            print "slice_size=" size
             print "slice_verified_by=" verified
         }
     ' "$spec"

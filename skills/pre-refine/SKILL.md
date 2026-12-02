@@ -56,7 +56,10 @@ missing.
    - For each item, point to the quoted words that show the problem, or, for something missing,
      name what is missing and where it would be. If the quote only names the topic, drop the item.
    - Make sure each open question traces back to an item. Drop any question that does not.
-   - Make sure the proposal adds no header, status, format or value that the story, an open
+   - Check each item's group against the Two groups rule.
+   - Check that every scenario marked No has an item, and that every check for the story type was
+     run.
+   - Make sure the proposal adds no header, status, format or value that the story or an open
      question does not give. A scenario may add behaviour that a standard applied in step 5
      requires, such as an error summary; the accessibility, performance and security lines stay
      `[GAP]` unless the story gives them.
@@ -197,8 +200,9 @@ Rules:
 - **Two groups.** "Needed before refinement" holds what the team could not decide without, for
   example: an untestable scenario, a contradiction, an undeclared dependency, a missing negative
   case for an API story, a vague word that decides a scenario's outcome, a missing empty, error or
-  failed state of a required field or action, or a design that is not signed off. Everything else
-  is "Worth considering".
+  failed state of a required field or action, or a design that is not signed off. Something a
+  standard requires that the story leaves out is "Worth considering": the team adds it, it does
+  not need deciding. Everything else is "Worth considering".
 - **At most five items** per story across both groups, the most important first. When more were
   found, a line says how many more and which checks they came from.
 - **Evidence only.** An item quotes the story, cites a sibling key, or links a page or file. If the

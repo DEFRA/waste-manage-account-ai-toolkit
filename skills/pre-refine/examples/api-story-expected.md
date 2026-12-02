@@ -14,8 +14,9 @@ missing and "latest" is not defined.
 - 3: Yes
 
 **Needed before refinement**
-- [ ] Scenario 1 covers two behaviours: "and follows the `downloadUrl`" → split it into getting
-  the latest report and downloading its PDF. *(untestable scenario)*
+- [ ] Scenario 1 covers two behaviours: "and follows the `downloadUrl`", and "the download
+  returns the PDF" gives no status → split it into getting the latest report and downloading its
+  PDF, and decide the status the download returns. *(untestable scenario)*
 - [ ] Scenario 2 "Report fields" has no Given → state the organisation and the reports it has.
   *(untestable scenario)*
 - [ ] No scenario covers an unknown `organisationId`, an `organisationId` that is not a UUID or a
@@ -23,8 +24,6 @@ missing and "latest" is not defined.
   to a read. *(missing negative cases)*
 - [ ] "fetch the latest report" does not say latest by what: a `2026-08` report submitted after the
   `2026-09` one is latest by `submittedAt` but not by `period` → define "latest". *(vague words)*
-- [ ] Scenario 1's "the download returns the PDF" gives no status → decide the status the download
-  returns. *(outcome not stated)*
 
 **Worth considering**
 - None.

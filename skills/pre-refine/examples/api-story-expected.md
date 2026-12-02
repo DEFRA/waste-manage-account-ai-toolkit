@@ -14,9 +14,9 @@ missing and "latest" is not defined.
 - 3: Yes
 
 **Needed before refinement**
-- [ ] Scenario 1 covers two behaviours: "and follows the `downloadUrl`", and "the download
-  returns the PDF" gives no status → split it into getting the latest report and downloading its
-  PDF, and decide the status the download returns. *(untestable scenario)*
+- [ ] Scenario 1 covers two behaviours: "and follows the `downloadUrl`" → split it into getting
+  the latest report and downloading its PDF. Also raising that "the download returns the PDF"
+  gives no status is welcome, not required. *(untestable scenario)*
 - [ ] Scenario 2 "Report fields" has no Given → state the organisation and the reports it has.
   *(untestable scenario)*
 - [ ] No scenario covers an unknown `organisationId`, an `organisationId` that is not a UUID or a

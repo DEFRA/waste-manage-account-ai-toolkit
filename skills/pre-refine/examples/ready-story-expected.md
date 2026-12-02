@@ -99,9 +99,9 @@ scenario says otherwise.
    **Then** the service returns 409 with the body `{ "code": "DUPLICATE_EMAIL" }`
 8. Add a contact with a phone
    **Given** organisation `4c8e2f6a-3b1d-4a7e-9f02-6d5b8c1e3a47` has no contact with the email
-   `jo@example.com`
+   `alex@example.com`
    **When** the client posts
-   `{ "name": "Jo Bloggs", "email": "jo@example.com", "phone": "+441632960123" }`
+   `{ "name": "Alex Smith", "email": "alex@example.com", "phone": "+441632960123" }`
    **Then** the service returns 201 with a body that holds a new `contactId`, the `name`, `email`
    and `phone` sent, and `createdAt`
 9. Phone not in E.164 format

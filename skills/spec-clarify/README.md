@@ -34,10 +34,12 @@ title and date.
    sections: metadata table, Problem/Opportunity, Proposed Solution, Acceptance Criteria, Out of
    Scope, Decisions, Open Questions, Dependencies, Risks, Notes.
 3. It shows you the summary and adjusts until the spec says what you meant.
-4. It tells you how many pull requests the work needs and writes them in the spec's "Work
-   breakdown" table, one slice each. Every spec has the table, with a single slice when the work
-   fits one pull request. With more than one, it agrees the slices with you first; the spec stays
-   one file.
+4. It cuts the work into slices at seams in its behaviour, then checks each slice's size against
+   the pull request size guide, tests included, and writes them in the spec's "Work breakdown"
+   table, one pull request each. Size is a check, not a target: a slice over the guide is split
+   at a seam, or kept whole with its reason after `over the guide:` in its Size cell. Every spec
+   has the table, with a single slice when the work is one coherent piece of behaviour. With more
+   than one, it agrees the slices with you first; the spec stays one file.
 
 It never writes code, never touches another spec, and never edits a delivered spec; a change to
 something an earlier spec decided is recorded in the new spec's Decisions, naming that spec.
@@ -46,6 +48,24 @@ something an earlier spec decided is recorded in the new spec's Decisions, namin
 
 A spec shaped like the ones already in the repo: the latest spec in `Specs folder` is the example
 to compare it with.
+
+## Worked example
+
+An invented feature: a library lets members reserve a book that is on loan, and holds it for them
+when it comes back. Its Work breakdown could read:
+
+Four pull requests, one per seam: the stored reservations, one reservation end to end, the rules
+for who may reserve, and expiry. Criterion 10 holds for every slice.
+
+| Slice | Work | Criteria | Size | Verified by |
+|---|---|---|---|---|
+| 1 | The reservation record and its storage, with the change that creates it; nothing reads it yet. | 1 | well within the guide | Integration: the record is saved and read back, in the `Test projects` entry for integration tests. |
+| 2 | One member reserves one book on loan and sees the reservation; any member may reserve any book until slice 3 adds the rules. | 2, 3 | near the guide | Unit: the reservation is created from a request. Integration: one case from request to stored reservation. End to end: one case through the real storage. |
+| 3 | The rules for who may reserve: membership in good standing, a limit of reservations per member, no second reservation of the same book. | 4 to 7 | over the guide: the three rules share one decision table and one error response, and are reviewed as one set | Unit: every case of each rule, in the `Test projects` entry for unit tests. Integration: one refused request that proves the wiring. |
+| 4 | Expiry: a held book is released after the holding period and the next member is told. | 8, 9 | well within the guide | Unit: the expiry timing with a fixed clock. Integration: one expired reservation released. |
+
+Each slice is one pull request that leaves main passing the gate. Slice 2 names its interim
+behaviour, and slice 3 says why it stays whole over the guide.
 
 ## Afterwards
 

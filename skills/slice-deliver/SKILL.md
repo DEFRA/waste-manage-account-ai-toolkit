@@ -223,7 +223,9 @@ plan alone.
 - **Description:** the `Pull request template` with every section filled and no placeholder
   comment left. "Why" carries `Jira: <story>`, `Spec: <spec_file>`, `Size:` with the
   non-generated changed lines against the size guide, counted as `rules/shared/git-workflow.md`
-  says, and, when the spec has more than one slice, "Slice n of m". "How to test" must be
+  says, and, when the spec has more than one slice, "Slice n of m". For a slice over the guide
+  with `size_accepted=yes`, the `Size:` line gives the figure and then "over the guide, accepted
+  in the spec: <reason>", the reason taken from the slice's Size cell. "How to test" must be
   followable without reading the code.
   Tick a checklist line only when a stage gave you the evidence for it.
 - Write the description to `.ralph/slice-deliver/pr-body.md`, then:
@@ -289,7 +291,7 @@ Every stop is one of four kinds. Say which, so the developer knows how much has 
 |---|---|---|
 | Blocked before start | A blocker at `checks`, or a failed `probe` | Nothing has changed |
 | Failed step | ralph failed or left items open, a rejected push, a red gate, red or slow CI | Earlier stages are done and recorded; the pull request, if any, is a draft |
-| Needs your decision | A frozen thing would have to change, an acceptance criterion cannot be met, a `[NEEDS MANUAL FIX]` finding, a pull request over the size guide, a conflict with `main` | The same; no fix was attempted |
+| Needs your decision | A frozen thing would have to change, an acceptance criterion cannot be met, a `[NEEDS MANUAL FIX]` finding, a slice over the size guide that the spec does not accept with `over the guide:`, a conflict with `main` | The same; no fix was attempted |
 | Waiting on the previous slice | `stacked-waiting` | The slice is built, gated and pushed, and its pull request is a draft. Nothing failed |
 
 ## What to say in chat
@@ -322,6 +324,9 @@ Message for the team:
 - Where it stands: <what is done and recorded: commits pushed, plan items done and open, draft PR link>
 - To continue: <the one thing the developer must do>, then run `/slice-deliver spec <NNNN> slice <n>` again; it continues at <stage>.
 ```
+
+For a slice over the size guide that the spec does not accept, "To continue" names both ways on:
+the author re-slices the spec, or adds `over the guide: <reason>` to the slice's Size cell.
 
 Report what is true. If a stage was not reached or a check was not run, say so; never describe a
 draft pull request as ready or a stopped slice as delivered.

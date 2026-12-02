@@ -6,7 +6,7 @@
 
 Jira: <!-- the ticket id, or "none" with the reason when the work has no Jira story -->
 Spec: <!-- the spec file, or "none" -->
-Size: <!-- N changed lines (added plus removed; this repo has no generated files), against the guide of about 800. See "Keep the PR small" in rules/shared/git-workflow.md for the command -->
+Size: <!-- N changed lines (added plus removed; this repo has no generated files), against the guide of about 800. See "Keep the PR small" in rules/shared/git-workflow.md for the command; or: over the guide, accepted in the spec: <reason> -->
 
 ## What changed
 

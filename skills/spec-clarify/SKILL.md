@@ -1,14 +1,15 @@
 ---
 name: spec-clarify
 description: >
-  Turn a Jira story, bug or rough idea for this repo into a spec in its specs folder, in the repo's
-  spec format, by asking the author questions one topic at a time: problem, scope, testable
-  acceptance criteria with negative cases, risks, priority, size. Writes one spec file, named by
-  the repo's spec file naming, and nothing else; never implements and never edits a delivered spec.
-  Use whenever asked to write, draft, refine or clarify a spec or story, for example
-  "/spec-clarify ABC-123 ...", "/clarify", "write the spec for ABC-123", "turn this story into a
-  spec", "refine this idea". Every spec has a Work breakdown, one slice per pull request, also
-  when there is only one; work is never split into child specs.
+  Turn a refined Jira story, bug or rough idea for this repo into a spec in its specs folder, in
+  the repo's spec format, by asking the author questions one topic at a time: problem, scope,
+  testable acceptance criteria with negative cases, risks, priority, size. Writes one spec file,
+  named by the repo's spec file naming, and nothing else; never implements and never edits a
+  delivered spec. Reviewing a story before refinement is the pre-refine skill's, not this one's.
+  Use whenever asked to write, draft, refine or clarify a spec, or to refine or clarify a story
+  into a spec, for example "/spec-clarify ABC-123 ...", "/clarify", "write the spec for ABC-123",
+  "turn this story into a spec", "refine this idea". Every spec has a Work breakdown, one slice
+  per pull request, also when there is only one; work is never split into child specs.
 ---
 
 # Spec clarify

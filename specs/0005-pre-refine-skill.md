@@ -355,6 +355,10 @@ changed lines, within the 800-line size guide, and one concern.
 | Trigger overlap | `spec-clarify`'s description changes so the two skills do not compete. Ibrahim Uylas, review of pull request 12, 1 December 2026. |
 | Fallback script | Dropped from this spec; one slice. Author, 1 December 2026, on Ibrahim Uylas's review. |
 | Genericness guard | `verify.sh` forbids `PayCal`, `eaflood` and `ECV-` under `skills/`. 1 December 2026. |
+| README skills list | The root `README.md` had no skills list on 1 December 2026, so the slice adds a `## Skills` section that lists all six skills, one line each. Assumed while planning slice 1, 1 December 2026. |
+| What "Needed before refinement" holds | The kinds the Output rule names are examples, not the whole list: an item goes there when the team could not decide without it. So in `ui-story-expected.md` the screenshot and the missing error state are needed before refinement, and in `api-story-expected.md` the undefined "latest" is, as well as being an open question. Assumed while planning slice 1, 1 December 2026. |
+| Marked gap | An unanswered point in "Proposed story" is written `[GAP: <question>]`. Assumed while planning slice 1, 1 December 2026. |
+| Standards date | `references/standards.md` carries 3 November 2026, the date the EPR reference read its sources; the slice adapts that reference and does not read the sources again. Assumed while planning slice 1, 1 December 2026. |
 
 ## Open Questions
 

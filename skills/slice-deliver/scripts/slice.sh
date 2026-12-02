@@ -146,10 +146,12 @@ head_pull_request() {
     printf '%s' "$json" | jq -r '.[0] | "\(.state) \(.url)"'
 }
 
-# Prints slice_total, slice_work, slice_criteria, slice_size and slice_verified_by
-# for one row of the spec's "Work breakdown" table, reading cells by the nearest
-# header row above it, or by position when there is none. slice_work is empty
-# when the row is missing; slice_criteria and slice_size when the column is.
+# Prints slice_total, slice_work, slice_criteria, slice_size, size_accepted and
+# slice_verified_by for one row of the spec's "Work breakdown" table, reading
+# cells by the nearest header row above it, or by position when there is none.
+# slice_work is empty when the row is missing; slice_criteria and slice_size
+# when the column is.
+# size_accepted is yes when the Size cell gives a reason after "over the guide:".
 read_slice() {
     local spec=$1 wanted=$2
     awk -v want="$wanted" '
@@ -191,6 +193,10 @@ read_slice() {
             print "slice_work=" work
             print "slice_criteria=" criteria
             print "slice_size=" size
+            marker = "over the guide:"
+            at = index(size, marker)
+            reason = at ? substr(size, at + length(marker)) : ""
+            print "size_accepted=" (reason ~ /[^ \t]/ ? "yes" : "no")
             print "slice_verified_by=" verified
         }
     ' "$spec"
@@ -277,6 +283,7 @@ load_facts() {
     slice_work=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_work=//p')
     slice_criteria=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_criteria=//p')
     slice_size=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_size=//p')
+    size_accepted=$(printf '%s\n' "$slice_facts" | sed -n 's/^size_accepted=//p')
     slice_verified_by=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_verified_by=//p')
     [[ $slice_total -gt 0 ]] || die "$spec_file has no Work breakdown table"
     [[ -n $slice_work ]] || die "$spec_file has no slice $slice (it has $slice_total)"
@@ -556,6 +563,7 @@ slice_work=$slice_work
 slice_verified_by=$slice_verified_by
 slice_criteria=$slice_criteria
 slice_size=$slice_size
+size_accepted=$size_accepted
 branch=$branch
 head=$head_sha
 ahead_of_main=$ahead_of_main

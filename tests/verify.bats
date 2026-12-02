@@ -77,3 +77,62 @@ setup() {
   [ "$status" -eq 1 ]
   [[ $output == *"FAIL: rules/shared/ contains the stack token 'NuGet'"* ]]
 }
+
+remove_text() {
+  local file=$1 text=$2 content
+  content=$(<"$file")
+  printf '%s\n' "${content//"$text"/}" > "$file"
+}
+
+@test "verify.sh fails naming each slicing label missing from spec-clarify SKILL.md" {
+  local skill=skills/spec-clarify/SKILL.md label
+  cp "$skill" "$BATS_TEST_TMPDIR/SKILL.md"
+  for label in '**Seams first.**' '**A slice owns behaviours, not files.**' \
+    '**A refactor is its own slice.**' '**Size is a check, not a target.**' \
+    '**One test level per rule.**' '**Final check.**'; do
+    remove_text "$skill" "$label"
+
+    run ./verify.sh
+
+    [ "$status" -eq 1 ]
+    [[ $output == *"FAIL: $skill lacks '$label'"* ]]
+    cp "$BATS_TEST_TMPDIR/SKILL.md" "$skill"
+  done
+}
+
+@test "verify.sh fails when spec-clarify SKILL.md holds 'Do not over-slice'" {
+  echo "Do not over-slice." >> skills/spec-clarify/SKILL.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/spec-clarify/SKILL.md holds the replaced text 'Do not over-slice'"* ]]
+}
+
+@test "verify.sh fails when spec-clarify SKILL.md holds 'prefer fewer'" {
+  echo "When unsure, prefer fewer slices." >> skills/spec-clarify/SKILL.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/spec-clarify/SKILL.md holds the replaced text 'prefer fewer'"* ]]
+}
+
+@test "verify.sh fails when spec-clarify SKILL.md lacks the five-column header row" {
+  remove_text skills/spec-clarify/SKILL.md '| Slice | Work | Criteria | Size | Verified by |'
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/spec-clarify/SKILL.md lacks '| Slice | Work | Criteria | Size | Verified by |'"* ]]
+}
+
+@test "verify.sh fails when a slicing label is only in spec-clarify README.md" {
+  remove_text skills/spec-clarify/SKILL.md '**Seams first.**'
+  echo '- **Seams first.** Look for a seam.' >> skills/spec-clarify/README.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/spec-clarify/SKILL.md lacks '**Seams first.**'"* ]]
+}

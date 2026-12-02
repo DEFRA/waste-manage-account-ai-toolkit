@@ -99,8 +99,11 @@ When the table or one of these entries is absent, stop and report
    `gh pr checks`. Count the generated files (artefacts matched by
    `Frozen artefacts`, lock files, anything marked
    `linguist-generated` in `.gitattributes`) and the non-generated changed lines, and compare with the
-   size guide in `rules/shared/git-workflow.md`. An over-budget PR is a blocking
-   PR hygiene finding that needs a manual split; do not try to fix it.
+   size guide in `rules/shared/git-workflow.md`. Read the slice's Size cell in
+   the spec's Work breakdown. An over-budget PR is a blocking PR hygiene finding
+   that needs a manual split; do not try to fix it. The exception: when the
+   slice's Size cell says `over the guide:` followed by a reason, the spec
+   accepts the size, and it is not a finding.
 2. **Establish the spec.** Read the PR description, the linked Jira story and
    the matching file in the `Specs folder`, named as `Spec file naming`
    states, and list the acceptance criteria for step 5. When the work has a Jira story, a title without the
@@ -182,7 +185,7 @@ it needs a decision.
 ### PR <number>: <title>  (preflight)
 <base> → <head>  •  <files> files (+<adds>/−<dels>, <n> generated)  •  CI: <passing/failing>
 Spec: <ticket id and the spec file in `Specs folder` | "no Jira story — <reason>" | "no Jira link — add one before requesting review">
-Size: <within budget | over budget: <n> non-generated lines — split at <boundary> before requesting review>
+Size: <within budget | over the guide, accepted in the spec: <n> non-generated lines — <reason from the Size cell> | over budget: <n> non-generated lines — split at <boundary> before requesting review>
 Reviewed: <n> of <m> files in full  (skimmed: <files — reason>; not reviewed: <generated snapshots, lock files>)
 Lenses: <applied>  (scoped out: <lens — reason>)
 <Pushed fix commit <short-sha> for <N> finding(s). — omit if nothing was fixed>

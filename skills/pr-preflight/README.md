@@ -34,7 +34,9 @@ The agent-facing procedure is in [SKILL.md](SKILL.md); this file is for develope
 ## What happens
 
 1. It confirms the PR is yours, fetches metadata, diff and CI status, and compares the size with
-   the guide in `rules/shared/git-workflow.md`.
+   the guide in `rules/shared/git-workflow.md`. A PR over the guide is a finding, unless the
+   slice's Size cell in the spec says `over the guide:` with a reason: then the size is
+   accepted in the spec.
 2. It reviews with the pr-review lenses, maps the acceptance criteria to evidence and classifies
    every finding.
 3. It fixes a blocking finding only when the finding is confirmed, the fix is mechanical, in

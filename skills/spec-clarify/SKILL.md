@@ -200,11 +200,12 @@ slice per pull request, a single slice when the work is one pull request)
 
 ### Work breakdown
 
-(one line: how many pull requests the work needs and why, with the size estimate)
+(one line: how many pull requests the work needs and why, and any criterion that holds for every
+slice)
 
-| Slice | Work | Verified by |
-|---|---|---|
-| 1 | what the slice builds and where it stops | the tests in `Test projects` and the acceptance criteria it meets |
+| Slice | Work | Criteria | Size | Verified by |
+|---|---|---|---|---|
+| 1 | what the slice builds and where it stops; any interim behaviour and the slice that completes it | the acceptance criteria it delivers, by number | `well within the guide`, `near the guide`, or `over the guide: <reason>` | per rule: the test level with its full cases, the wiring case above it, and what needs the real dependency |
 
 ## Acceptance Criteria
 
@@ -253,7 +254,7 @@ Do:
 - Name the earlier spec whenever a decision changes something it decided.
 - Record who decided what and when in Decisions, so the spec is a record, not just a plan.
 - Write the Work breakdown in every spec: one slice when the work fits one pull request,
-  otherwise slices that each stand alone.
+  otherwise slices cut at seams that each stand alone.
 
 Do not:
 

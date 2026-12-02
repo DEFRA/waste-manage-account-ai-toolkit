@@ -6,7 +6,7 @@
 | Priority | P2. Nothing is blocked, but every spec written until this merges is sliced by the present rules, and the pull requests built from it are larger and less focused than the team wants. |
 | Parent | None. No Jira story. |
 | Risk | Medium (see Risks) |
-| Source | The author's request and refinement answers, 2 December 2026. `skills/spec-clarify/SKILL.md`, `skills/slice-deliver/SKILL.md` and `scripts/slice.sh`, `skills/pr-preflight/SKILL.md`, `skills/pr-review/SKILL.md`, `rules/shared/git-workflow.md`, `rules/shared/ai-assisted-development.md` and `rules/shared/quality-assurance.md`, read on 2 December 2026. `ralph --help`, read on 2 December 2026. |
+| Source | The author's request and refinement answers, 2 December 2026. A review comment on pull request DEFRA/waste-manage-account-ai-toolkit#14, 2 December 2026. `skills/spec-clarify/SKILL.md`, `skills/slice-deliver/SKILL.md` and `scripts/slice.sh`, `skills/pr-preflight/SKILL.md`, `skills/pr-review/SKILL.md`, `rules/shared/git-workflow.md`, `rules/shared/ai-assisted-development.md` and `rules/shared/quality-assurance.md`, read on 2 December 2026. `ralph --help`, read on 2 December 2026. |
 
 ## Problem/Opportunity
 
@@ -52,7 +52,7 @@ phase 7, "Size", of `skills/spec-clarify/SKILL.md`:
 
 The Manage Account team benefits: authors get slices that follow the work, and reviewers get
 pull requests with one question each and a spec that says why any large one is large. Success is
-that a spec written after this merges has slices cut at seams, each with a size estimate that
+that a spec written after this merges has slices cut at seams, each with a size band that
 counts tests, and that a slice over the guide is either split at a seam or kept whole with a
 reason the delivery skills honour.
 
@@ -89,9 +89,9 @@ The bullets that follow are replaced by these. Each starts with the bold label s
   tests pass unedited.
 - **Slice a pull request, not a task.** Kept as it is: documentation, tests and the full gate
   belong to every slice.
-- **Size is a check, not a target.** After the seams are found, estimate each slice as
-  production lines plus test lines, equals total, counted the way `rules/shared/git-workflow.md`
-  counts (see "Size estimate" below), and compare the total with the size guide there:
+- **Size is a check, not a target.** After the seams are found, judge each slice's size against
+  the size guide in `rules/shared/git-workflow.md` as a coarse band, tests included (see "Size
+  estimate" below):
   - over the guide with a seam: split at the seam;
   - over the guide with no sensible seam: keep the slice whole and write the reason in its Size
     cell after the marker `over the guide:`;
@@ -120,19 +120,19 @@ stays, and "slices that each stand alone" becomes "slices cut at seams that each
 
 ### Size estimate
 
-Phase 7 says how the estimate is made:
+Phase 7 says how a slice's size is judged. It is a judgement, not a calculation:
 
-1. Estimate the production lines the slice adds and removes, from the code it touches.
-2. Take the repo's test ratio: from the last 10 commits on `origin/main` that changed both a
-   path in the Repo profile's `Test projects` and a path outside them, the test lines divided by
-   the other lines, both counted as added plus removed without `Frozen artefacts`, with
-   `git log --numstat`. One figure for the repo, to one decimal place.
-3. When fewer than three such commits exist, use 1.0: tests as large as production.
-4. Test lines are production lines times the ratio; the total is the sum.
+- The Size cell holds one of three bands: `well within the guide`, `near the guide`, or
+  `over the guide: <reason>`.
+- The judgement counts tests as well as production code, because the size guide counts both and
+  tests are often the larger part.
+- It is made from the code the skill has already read for the spec. The skill reads no further
+  code, runs no command and writes no line count to arrive at it.
+- A slice judged `near the guide` is a reason to look once more for a seam, not a reason to
+  split.
 
-The line above the table gives the ratio and where it came from ("test ratio 1.8, from the last
-10 merged changes" or "test ratio 1.0, assumed: no history"). A slice with no production code of
-its own to test, such as documentation, is estimated as its lines alone.
+The real count is made by `slice-deliver` on the real diff (see "Over the guide, accepted in the
+spec").
 
 ### Spec format
 
@@ -141,12 +141,12 @@ The format block in phase 8 changes in two places:
 ```markdown
 ### Work breakdown
 
-(one line: how many pull requests the work needs and why, the test ratio and its source, and any
-criterion that holds for every slice)
+(one line: how many pull requests the work needs and why, and any criterion that holds for every
+slice)
 
 | Slice | Work | Criteria | Size | Verified by |
 |---|---|---|---|---|
-| n | what the slice builds and where it stops; any interim behaviour and the slice that completes it | the acceptance criteria it delivers, by number | about P + T = N; when over the size guide, `over the guide: <reason>` | per rule: the test level with its full cases, the wiring case above it, and what needs the real dependency |
+| n | what the slice builds and where it stops; any interim behaviour and the slice that completes it | the acceptance criteria it delivers, by number | `well within the guide`, `near the guide`, or `over the guide: <reason>` | per rule: the test level with its full cases, the wiring case above it, and what needs the real dependency |
 ```
 
 The skill's block has `1` in the row's first cell; it is `n` here because `slice.sh` counts every
@@ -248,17 +248,14 @@ the `generic` review lens.
 
 One pull request. The change has three seams (the script, the slicing rules, the exception) and
 the author keeps it whole: it is one decision about how work is sliced, and the rules, the table
-and the exception are reviewed against each other. Test ratio 3.0 for the scripts, from the two
-merged changes that touched a script and its tests (DEFRA/waste-manage-account-ai-toolkit#7 and
-#9; fewer than three, so the figure is the author's choice over the 1.0 default); Markdown has no
-tests of its own. Criterion 15 holds for the whole change.
+and the exception are reviewed against each other. Criterion 15 holds for the whole change.
 
 The table below is in the new format, as its first use. Until this change merges, `slice.sh`
 reads it by position: Work is right and the three later cells are joined into `slice_verified_by`.
 
 | Slice | Work | Criteria | Size | Verified by |
 |---|---|---|---|---|
-| 1 | Everything above: `read_slice` and the `status` facts in `slice.sh`; phases 7 and 8 and "Do and do not" in `skills/spec-clarify/SKILL.md`, and its README with the worked example; `skills/slice-deliver/SKILL.md` and README; `skills/pr-preflight/SKILL.md` and README; `skills/pr-review/SKILL.md` and README; `rules/shared/git-workflow.md`, `ai-assisted-development.md` and `quality-assurance.md`; both pull request templates; `check_slicing_rules` in `verify.sh`. No interim behaviour. | 1 to 15 | about 380 + 240 = 620, within the guide. With this spec file in the same pull request, about 1,000, `over the guide: one decision reviewed as a whole; the spec file is over a third of it` | `tests/slice.bats` holds the full cases for reading the table: criteria 1 to 6. `tests/verify.bats` holds the full cases for the text checks: criteria 7 to 14. No level above either: the skills' text is read by a person, see the manual checks in Notes. Criterion 15: both gate commands. |
+| 1 | Everything above: `read_slice` and the `status` facts in `slice.sh`; phases 7 and 8 and "Do and do not" in `skills/spec-clarify/SKILL.md`, and its README with the worked example; `skills/slice-deliver/SKILL.md` and README; `skills/pr-preflight/SKILL.md` and README; `skills/pr-review/SKILL.md` and README; `rules/shared/git-workflow.md`, `ai-assisted-development.md` and `quality-assurance.md`; both pull request templates; `check_slicing_rules` in `verify.sh`. No interim behaviour. | 1 to 15 | near the guide | `tests/slice.bats` holds the full cases for reading the table: criteria 1 to 6. `tests/verify.bats` holds the full cases for the text checks: criteria 7 to 14. No level above either: the skills' text is read by a person, see the manual checks in Notes. Criterion 15: both gate commands. |
 
 ## Acceptance Criteria
 
@@ -311,7 +308,7 @@ The whole change:
 | Over the guide | Split at a seam when one exists. Coherent work with no sensible seam stays one slice, also well over the guide, with the reason in its Size cell after `over the guide:`. Never split to reach a number or split one behaviour. Author, 2 December 2026. |
 | Seam list | Five seams, in order, each used only when the work has it, worded for any stack. Author's proposal, 2 December 2026. |
 | Refactors | A refactor of existing code is its own slice before the behaviour that needs it, verified by the existing tests passing unedited. This applies `git-workflow.md` step 6 to slicing. Author, 2 December 2026. |
-| Estimate | Production plus tests equals total, per slice. Test ratio from the last 10 commits on main that changed both tests and other paths; 1.0 with fewer than three. Author, 2 December 2026. |
+| Size estimate | A coarse band per slice (well within, near, or over the guide), judged with tests counted, from the code the skill has already read; no line counts and no test ratio. This replaces the author's earlier choice of production plus tests equals total with a ratio from history, after a review comment on pull request 14 that the calculation asks the spec step to do work that belongs to the build. Author, 2 December 2026. |
 | Test level | One level per rule, recorded in Verified by, with no new spec section. `quality-assurance.md` gains one bullet and its pyramid bullet stands. Author, 2 December 2026. |
 | Table columns | `Slice`, `Work`, `Criteria`, `Size`, `Verified by`. Interim behaviour is named in Work, not in a column. `slice.sh` reads cells by header and still reads three-column tables. Author, 2 December 2026. |
 | Shippable | Every slice leaves main passing the gate and safe to release; incomplete behaviour is allowed when Work names it and the slice that completes it. Author, 2 December 2026. |
@@ -324,10 +321,7 @@ The whole change:
 
 ## Open Questions
 
-None blocking.
-
-- The scripts' test ratio of 3.0 rests on two merged changes. It is this spec's own estimate
-  only; the skill's rule (1.0 with fewer than three) is what consuming repos get.
+None.
 
 ## Dependencies
 
@@ -354,9 +348,9 @@ Medium.
 - **Pinned text.** `verify.sh` now fails on a reworded label. That is the point for the marker,
   which a script matches, and a small cost for the six labels: a rename changes `verify.sh` in
   the same pull request.
-- **Estimates stay estimates.** A ratio from ten commits can be far off for a given slice. The
-  estimate only has to show which side of the guide a slice is on; the real count at stage 4 is
-  the check.
+- **A band is a judgement.** A slice judged within the guide can come out over it. The band only
+  has to show which side of the guide a slice is expected on; the real count at stage 4 is the
+  check, and a slice that is over without a reason stops there.
 - **Old and new tables.** A consuming repo has specs in both formats for a while. `slice.sh`
   reads both; an old-format slice has no Size cell, so it stops when over the guide, as today.
 - **Two tools.** The skill text changes apply in Claude Code and Codex alike; `slice.sh` must
@@ -366,10 +360,9 @@ Medium.
 
 - Manual checks for the pull request, since no test reads the skills' prose:
   - With `claude --plugin-dir .`, run `spec-clarify` on an invented idea that has a refactor and
-    two groups of rules: the breakdown has a refactor slice first, sizes as P + T = N with the
-    ratio's source, and the final check is shown before the spec is written.
-  - Run `slice.sh status` on this spec: `slice_size` holds the Size cell and `size_accepted=yes`.
+    two groups of rules: the breakdown has a refactor slice first, a size band in each Size cell, and the final check is shown before the spec is written.
+  - Run `slice.sh status` on this spec: `slice_size` holds the Size cell and `size_accepted=no`.
   - Repeat the first check in Codex after `bash install.sh --dir .`.
 - The spec is reviewed as its own pull request before the build, so the build's pull request is
-  the 620 lines of the change alone.
+  the change alone, without this file.
 - Branch: `slice-by-behaviour`.

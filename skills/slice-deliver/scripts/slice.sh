@@ -275,6 +275,8 @@ load_facts() {
     slice_facts=$(read_slice "$spec_file" "$slice")
     slice_total=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_total=//p')
     slice_work=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_work=//p')
+    slice_criteria=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_criteria=//p')
+    slice_size=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_size=//p')
     slice_verified_by=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_verified_by=//p')
     [[ $slice_total -gt 0 ]] || die "$spec_file has no Work breakdown table"
     [[ -n $slice_work ]] || die "$spec_file has no slice $slice (it has $slice_total)"
@@ -552,6 +554,8 @@ slice=$slice
 slice_total=$slice_total
 slice_work=$slice_work
 slice_verified_by=$slice_verified_by
+slice_criteria=$slice_criteria
+slice_size=$slice_size
 branch=$branch
 head=$head_sha
 ahead_of_main=$ahead_of_main

@@ -97,8 +97,10 @@ four kinds of stop:
   rejected. Earlier steps are kept. Fix the cause and ask again; the skill resumes ralph at the
   phase that failed and never starts the slice over.
 - **Needs your decision:** a path matched by `Frozen artefacts` would have to change, an acceptance
-  criterion cannot be met, `pr-preflight` reported a `[NEEDS MANUAL FIX]` finding, the pull
-  request is over the size guide or conflicts with `main`. The pull request stays a draft.
+  criterion cannot be met, `pr-preflight` reported a `[NEEDS MANUAL FIX]` finding, the slice is
+  over the size guide or the pull request conflicts with `main`. The pull request stays a draft.
+  A slice whose Size cell in the spec says `over the guide: <reason>` is the exception to the size
+  stop: the spec accepts it, so the skill carries on and the `Size:` line repeats the reason.
 - **Waiting on the previous slice:** the slice was built on top of one that is not in `main` yet.
   Nothing failed; see "Building on a slice that is not merged yet".
 

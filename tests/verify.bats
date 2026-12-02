@@ -77,3 +77,96 @@ setup() {
   [ "$status" -eq 1 ]
   [[ $output == *"FAIL: rules/shared/ contains the stack token 'NuGet'"* ]]
 }
+
+remove_text() {
+  local file=$1 text=$2 content
+  content=$(<"$file")
+  printf '%s\n' "${content//"$text"/}" > "$file"
+}
+
+@test "verify.sh fails naming each slicing label missing from spec-clarify SKILL.md" {
+  local skill=skills/spec-clarify/SKILL.md label
+  cp "$skill" "$BATS_TEST_TMPDIR/SKILL.md"
+  for label in '**Seams first.**' '**A slice owns behaviours, not files.**' \
+    '**A refactor is its own slice.**' '**Size is a check, not a target.**' \
+    '**One test level per rule.**' '**Final check.**'; do
+    remove_text "$skill" "$label"
+
+    run ./verify.sh
+
+    [ "$status" -eq 1 ]
+    [[ $output == *"FAIL: $skill lacks '$label'"* ]] || false
+    cp "$BATS_TEST_TMPDIR/SKILL.md" "$skill"
+  done
+}
+
+@test "verify.sh fails when spec-clarify SKILL.md holds 'Do not over-slice'" {
+  echo "Do not over-slice." >> skills/spec-clarify/SKILL.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/spec-clarify/SKILL.md holds the replaced text 'Do not over-slice'"* ]]
+}
+
+@test "verify.sh fails when spec-clarify SKILL.md holds 'prefer fewer'" {
+  echo "When unsure, prefer fewer slices." >> skills/spec-clarify/SKILL.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/spec-clarify/SKILL.md holds the replaced text 'prefer fewer'"* ]]
+}
+
+@test "verify.sh fails when spec-clarify SKILL.md lacks the five-column header row" {
+  remove_text skills/spec-clarify/SKILL.md '| Slice | Work | Criteria | Size | Verified by |'
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/spec-clarify/SKILL.md lacks '| Slice | Work | Criteria | Size | Verified by |'"* ]]
+}
+
+@test "verify.sh fails when a slicing label is only in spec-clarify README.md" {
+  remove_text skills/spec-clarify/SKILL.md '**Seams first.**'
+  echo '- **Seams first.** Look for a seam.' >> skills/spec-clarify/README.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/spec-clarify/SKILL.md lacks '**Seams first.**'"* ]]
+}
+
+@test "verify.sh fails naming each file missing the marker 'over the guide:'" {
+  local file
+  for file in skills/spec-clarify/SKILL.md skills/slice-deliver/SKILL.md \
+    skills/pr-preflight/SKILL.md skills/pr-review/SKILL.md \
+    skills/slice-deliver/scripts/slice.sh rules/shared/git-workflow.md; do
+    cp "$file" "$BATS_TEST_TMPDIR/saved"
+    remove_text "$file" 'over the guide:'
+
+    run ./verify.sh
+
+    [ "$status" -eq 1 ]
+    [[ $output == *"FAIL: $file lacks 'over the guide:'"* ]] || false
+    cp "$BATS_TEST_TMPDIR/saved" "$file"
+  done
+}
+
+@test "verify.sh fails when quality-assurance.md lacks the one level per rule bullet" {
+  remove_text rules/shared/quality-assurance.md '**One level per rule.**'
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: rules/shared/quality-assurance.md lacks '**One level per rule.**'"* ]]
+}
+
+@test "verify.sh fails when spec-clarify README.md holds the token 'PayCal'" {
+  echo "| 5 | Reserve a PayCal book |" >> skills/spec-clarify/README.md
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: skills/ contains the repo-specific token 'PayCal'"* ]]
+}

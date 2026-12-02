@@ -111,30 +111,68 @@ P0 critical (blocking), P1 high, P2 medium (default), P3 low, P4 backlog, with t
 Estimate the pull requests the work needs and write the Work breakdown table in every spec, also
 when the work is one pull request: the table then has one slice. The reader finds the number of
 pull requests in the same place in every spec, and "build slice 1 of spec NNNN" always works. A
-spec is one pull request when its non-generated change stays within the size guide in
-`rules/shared/git-workflow.md` and mixes no unrelated concerns; say so, with the estimate, in a
-line above the table. If it needs more, slice it: the spec stays one file and is never split into
+spec is one slice when its work is one coherent piece of behaviour; say so in a line above the
+table. If it needs more, slice it: the spec stays one file and is never split into
 child specs. Each slice is one pull request, built on its own and in order ("build slice 1 of spec
 NNNN"); when every slice is merged, the spec's development is complete. Write each slice to stand
 alone:
 
 - **One slice is still a table.** Its Work names what the pull request builds, as any slice does,
   and its Verified by names the test projects and every acceptance criterion.
+- **Seams first.** Look for a seam in the work before thinking about size. Go through this list in
+  order and use a seam only when the work has it:
+  1. a change to stored data or to a contract other code reads, with whatever keeps existing
+     behaviour working;
+  2. a refactor of existing code that the new behaviour needs, with no change in behaviour;
+  3. the thinnest path that works end to end: one input, one result;
+  4. one group of related rules at a time, added to that path;
+  5. behaviour that is not a rule: limits, timing, logging, access.
+
+  A count of acceptance criteria is a signal, never a limit: a slice that carries many is a
+  reason to look again for a seam.
+- **A slice owns behaviours, not files.** A rule and its tests land whole in one pull request,
+  never half in one and half in the next. A later slice may add to a file an earlier slice
+  created; when it has to rewrite that slice's lines, the seam is wrong.
+- **A refactor is its own slice.** A refactor of existing code that the new work needs comes
+  before the behaviour that needs it and changes no behaviour. Its Verified by says the existing
+  tests pass unedited.
 - **Slice a pull request, not a task.** A slice has its own observable result and its own tests.
   Never a "README", "tests" or "run the full suite" slice: documentation, tests and the full gate
   belong to every slice.
 - **Work says what the slice builds and where it stops.** Name the files and types, and the
   Proposed Solution subsections it implements. Where a reader could expect more, say what is left
-  to a later slice.
-- **Verified by is provable.** Name the test project and the result it shows, and the acceptance
-  criteria the slice satisfies.
-- **Order is build order.** A slice may rely only on earlier slices, and every slice leaves main
-  shippable: nothing needs a later slice to compile or pass the gate.
-- **Do not over-slice.** Split only for the size guide or for mixed concerns. Fold a slice with
-  nothing of its own to verify into its neighbour; prefer fewer, well-bounded slices to many small
-  ones, since each costs a review.
-- **Every acceptance criterion is covered by a slice.** Confirm the slices with the author before
-  writing them.
+  to a later slice. When the slice leaves behaviour that a later slice completes, name that
+  interim behaviour and the slice that completes it.
+- **One test level per rule.** Verified by names, for each rule the slice delivers, the test
+  level that holds the rule's full set of cases, one case at the level above that proves the
+  wiring, and the slowest level only for what needs the real dependency. The levels are the
+  testing pyramid's in `rules/shared/quality-assurance.md`: unit, integration and end to end.
+  For each level it uses, Verified by names the entry in the Repo profile's `Test projects` that
+  holds it.
+- **Order is build order.** A slice may rely only on earlier slices. Every slice leaves main
+  passing the gate and safe to release. Behaviour that is incomplete until a later slice is
+  allowed only when Work names it.
+- **Size is a check, not a target.** After the seams are found, judge each slice's size against
+  the size guide in `rules/shared/git-workflow.md` as a coarse band, tests included:
+  - over the guide with a seam: split at the seam;
+  - over the guide with no sensible seam: keep the slice whole and write the reason in its Size
+    cell after the marker `over the guide:`;
+  - never split only to reach a number, and never split one behaviour across two pull requests;
+  - within the guide with a seam: split when the two sides are reviewed apart; work the author
+    reviews as one decision stays one slice, and the line above the table names the seams kept
+    together and why;
+  - small work stays one slice: nothing says a spec has two or three;
+  - a slice with nothing of its own to verify is folded into its neighbour.
+
+  The Size cell holds one of three bands: `well within the guide`, `near the guide`, or
+  `over the guide: <reason>`. The band is a judgement, not a calculation: it counts tests as well
+  as production code, and comes from the code already read for the spec, with no further reading,
+  no command and no line count. A slice judged `near the guide` is a reason to look once more for
+  a seam, not a reason to split.
+- **Final check.** Before writing the table: every acceptance criterion is in exactly one
+  slice's Criteria cell, except a criterion that holds for every slice, which the line above the
+  table names; every slice over the guide has its reason; and the author has confirmed the
+  slices.
 
 ### 8. Write the spec
 
@@ -162,11 +200,12 @@ slice per pull request, a single slice when the work is one pull request)
 
 ### Work breakdown
 
-(one line: how many pull requests the work needs and why, with the size estimate)
+(one line: how many pull requests the work needs and why, and any criterion that holds for every
+slice)
 
-| Slice | Work | Verified by |
-|---|---|---|
-| 1 | what the slice builds and where it stops | the tests in `Test projects` and the acceptance criteria it meets |
+| Slice | Work | Criteria | Size | Verified by |
+|---|---|---|---|---|
+| 1 | what the slice builds and where it stops; any interim behaviour and the slice that completes it | the acceptance criteria it delivers, by number | `well within the guide`, `near the guide`, or `over the guide: <reason>` | per rule: the test level with its full cases, the wiring case above it, and what needs the real dependency |
 
 ## Acceptance Criteria
 
@@ -215,7 +254,7 @@ Do:
 - Name the earlier spec whenever a decision changes something it decided.
 - Record who decided what and when in Decisions, so the spec is a record, not just a plan.
 - Write the Work breakdown in every spec: one slice when the work fits one pull request,
-  otherwise slices that each stand alone.
+  otherwise slices cut at seams that each stand alone.
 
 Do not:
 

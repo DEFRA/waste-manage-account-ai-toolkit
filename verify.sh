@@ -36,6 +36,24 @@ STACK_TOKENS=(
   'Hapi'
 )
 
+SLICING_LABELS=(
+  '**Seams first.**'
+  '**A slice owns behaviours, not files.**'
+  '**A refactor is its own slice.**'
+  '**Size is a check, not a target.**'
+  '**One test level per rule.**'
+  '**Final check.**'
+)
+
+SIZE_MARKER_FILES=(
+  'skills/spec-clarify/SKILL.md'
+  'skills/slice-deliver/SKILL.md'
+  'skills/pr-preflight/SKILL.md'
+  'skills/pr-review/SKILL.md'
+  'skills/slice-deliver/scripts/slice.sh'
+  'rules/shared/git-workflow.md'
+)
+
 fail() {
   echo "FAIL: $*" >&2
   exit 1
@@ -107,6 +125,24 @@ check_shared_rules_are_stack_free() {
   done
 }
 
+check_slicing_rules() {
+  local spec_skill='skills/spec-clarify/SKILL.md'
+  local label replaced file
+  for label in "${SLICING_LABELS[@]}" '| Slice | Work | Criteria | Size | Verified by |'; do
+    grep -qF -- "$label" "$spec_skill" || fail "$spec_skill lacks '$label'"
+  done
+  for replaced in 'Do not over-slice' 'prefer fewer'; do
+    if grep -qF -- "$replaced" "$spec_skill"; then
+      fail "$spec_skill holds the replaced text '$replaced'"
+    fi
+  done
+  for file in "${SIZE_MARKER_FILES[@]}"; do
+    grep -qF -- 'over the guide:' "$file" || fail "$file lacks 'over the guide:'"
+  done
+  grep -qF -- '**One level per rule.**' rules/shared/quality-assurance.md \
+    || fail "rules/shared/quality-assurance.md lacks '**One level per rule.**'"
+}
+
 require_tool shellcheck
 require_tool jq
 
@@ -115,5 +151,6 @@ check_manifests
 check_skill_front_matter
 check_skills_are_generic
 check_shared_rules_are_stack_free
+check_slicing_rules
 
 echo PASS

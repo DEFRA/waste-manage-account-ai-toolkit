@@ -13,6 +13,7 @@ The repo's test projects, what each pins and how each runs are the Repo profile 
 ## Writing tests
 
 - Follow the testing pyramid: prove logic in unit tests, persistence and wiring in integration tests, and the public contract end to end. Do not reach for a slower test when a faster one proves the same thing.
+- **One level per rule.** A rule's full set of cases lives at one level, the fastest that can prove it; the level above holds one case that proves the wiring, and the slowest level only what needs the real dependency.
 - Use the test framework and libraries the stack rule names. Do not introduce another test framework, assertion or mocking library.
 - Name tests by behaviour in the repo's existing style. A test name reads as a statement about the service.
 - Arrange, act, assert, with the arrangement built from the repo's shared fixtures where one exists.

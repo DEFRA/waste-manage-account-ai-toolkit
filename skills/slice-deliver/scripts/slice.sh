@@ -146,23 +146,44 @@ head_pull_request() {
     printf '%s' "$json" | jq -r '.[0] | "\(.state) \(.url)"'
 }
 
-# Prints slice_total, slice_work and slice_verified_by for one row of the
-# spec's "Work breakdown" table. slice_work is empty when the row is missing.
+# Prints slice_total, slice_work, slice_criteria, slice_size, size_accepted and
+# slice_verified_by for one row of the spec's "Work breakdown" table, reading
+# cells by the nearest header row above it, or by position when there is none.
+# slice_work is empty when the row is missing; slice_criteria and slice_size
+# when the column is.
+# size_accepted is yes when the Size cell gives a reason after "over the guide:".
 read_slice() {
     local spec=$1 wanted=$2
     awk -v want="$wanted" '
         function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+        function by_position() {
+            work_col = 3; criteria_col = 0; size_col = 0; verified_col = 4; verified_last = 1
+        }
+        BEGIN { by_position() }
         /^### Work breakdown[ \t]*$/ { in_section = 1; next }
         in_section && /^(#|##|###) / { in_section = 0 }
         in_section && /^\|/ {
             n = split($0, cell, "|")
             id = trim(cell[2])
-            if (id ~ /^[0-9]+$/) {
+            if (tolower(id) == "slice") {
+                work_col = 0; criteria_col = 0; size_col = 0; verified_col = 0
+                for (i = 2; i < n; i++) {
+                    name = tolower(trim(cell[i]))
+                    if (name == "work") work_col = i
+                    else if (name == "criteria") criteria_col = i
+                    else if (name == "size") size_col = i
+                    else if (name == "verified by") verified_col = i
+                }
+                verified_last = (verified_col == n - 1)
+            } else if (id ~ /^[0-9]+$/) {
                 total++
                 if (id == want) {
-                    work = trim(cell[3])
-                    verified = cell[4]
-                    for (i = 5; i < n; i++) verified = verified "|" cell[i]
+                    work = work_col ? trim(cell[work_col]) : ""
+                    criteria = criteria_col ? trim(cell[criteria_col]) : ""
+                    size = size_col ? trim(cell[size_col]) : ""
+                    verified = verified_col ? cell[verified_col] : ""
+                    if (verified_col && verified_last)
+                        for (i = verified_col + 1; i < n; i++) verified = verified "|" cell[i]
                     verified = trim(verified)
                 }
             }
@@ -170,6 +191,12 @@ read_slice() {
         END {
             print "slice_total=" total + 0
             print "slice_work=" work
+            print "slice_criteria=" criteria
+            print "slice_size=" size
+            marker = "over the guide:"
+            at = index(size, marker)
+            reason = at ? substr(size, at + length(marker)) : ""
+            print "size_accepted=" (reason ~ /[^ \t]/ ? "yes" : "no")
             print "slice_verified_by=" verified
         }
     ' "$spec"
@@ -254,6 +281,9 @@ load_facts() {
     slice_facts=$(read_slice "$spec_file" "$slice")
     slice_total=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_total=//p')
     slice_work=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_work=//p')
+    slice_criteria=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_criteria=//p')
+    slice_size=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_size=//p')
+    size_accepted=$(printf '%s\n' "$slice_facts" | sed -n 's/^size_accepted=//p')
     slice_verified_by=$(printf '%s\n' "$slice_facts" | sed -n 's/^slice_verified_by=//p')
     [[ $slice_total -gt 0 ]] || die "$spec_file has no Work breakdown table"
     [[ -n $slice_work ]] || die "$spec_file has no slice $slice (it has $slice_total)"
@@ -531,6 +561,9 @@ slice=$slice
 slice_total=$slice_total
 slice_work=$slice_work
 slice_verified_by=$slice_verified_by
+slice_criteria=$slice_criteria
+slice_size=$slice_size
+size_accepted=$size_accepted
 branch=$branch
 head=$head_sha
 ahead_of_main=$ahead_of_main

@@ -33,7 +33,9 @@ your own pull request before asking for review, use [pr-preflight](../pr-preflig
 ## What happens
 
 1. It fetches the PR metadata, diff and CI status with `gh`, counts generated files and compares
-   the size with the guide in `rules/shared/git-workflow.md`.
+   the size with the guide in `rules/shared/git-workflow.md`. A PR over the guide is a finding,
+   unless the slice's Size cell in the spec says `over the guide:` with a reason: then the size is
+   accepted in the spec, and the reviewer may still question the reason in a non-blocking comment.
 2. It establishes the spec: the story's acceptance criteria, the spec file in the `Specs folder`
    and the rules in `rules/shared/` that apply to the lines the PR touches.
 3. It works through the review lenses that apply (the core lenses plus the stack rule's and the

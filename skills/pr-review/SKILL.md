@@ -91,8 +91,12 @@ When the table or one of these entries is absent, stop and report
    generated files (artefacts matched by `Frozen artefacts`, lock files,
    anything marked `linguist-generated` in `.gitattributes`) and the
    non-generated changed lines, and compare with the size guide in
-   `rules/shared/git-workflow.md`. An over-budget PR is a PR hygiene finding with a
-   suggested split point.
+   `rules/shared/git-workflow.md`. Read the slice's Size cell in the spec's Work
+   breakdown. An over-budget PR is a PR hygiene finding with a suggested split
+   point. The exception: when the slice's Size cell says `over the guide:`
+   followed by a reason, the spec accepts the size, and it is not a finding.
+   Still read the reason; when you disagree with it, say so in a non-blocking
+   comment.
 2. **Establish the spec.** Read the PR description, the linked Jira story and the
    matching spec in `Specs folder`, named by `Spec file naming`, and list the
    acceptance criteria from the spec (or the story) for step 6. Together with the repo standards these
@@ -117,8 +121,8 @@ When the table or one of these entries is absent, stop and report
    | redundancy   | Dead code, duplication, speculative abstraction (rule of three), commented-out code                                        | `rules/shared/common-coding.md`                                         |
    | testing      | Missing or weak tests, negative cases, coverage at least the stack rule's figure and never decreasing, artefacts matched by `Frozen artefacts` untouched | `rules/shared/quality-assurance.md`, `rules/stack/<Stack rule>.md` |
    | dependencies | Vetting rationale for a new package, exact versions, Dependabot groups updated, audit suppressions justified               | `AGENTS.md`, `rules/stack/<Stack rule>.md`                              |
-   | PR hygiene   | Commit message rules, `<ticket-id>: ` title and Jira link when the work has a story, description matches the diff, "How to test" present and runnable by QA, PR within the size guide, no loop artefacts | `rules/shared/git-workflow.md`                                     |
-   | spec         | For changes under `Specs folder`: the standard sections present (metadata table, Problem/Opportunity, Proposed Solution, Acceptance Criteria, Out of Scope, Decisions, Open Questions, Dependencies, Risks), acceptance criteria testable with negative cases, sources cited, delivered specs untouched, a Work breakdown present, with more than one slice when the work exceeds the size guide | the `spec-clarify` skill |
+   | PR hygiene   | Commit message rules, `<ticket-id>: ` title and Jira link when the work has a story, description matches the diff, "How to test" present and runnable by QA, PR within the size guide or its slice's Size cell says `over the guide:` with a reason, no loop artefacts | `rules/shared/git-workflow.md`                                     |
+   | spec         | For changes under `Specs folder`: the standard sections present (metadata table, Problem/Opportunity, Proposed Solution, Acceptance Criteria, Out of Scope, Decisions, Open Questions, Dependencies, Risks), acceptance criteria testable with negative cases, sources cited, delivered specs untouched, a Work breakdown present, each slice over the guide split at a seam or given a reason after `over the guide:` in its Size cell | the `spec-clarify` skill |
 
    Then add the rows under `## Review lenses` in `rules/stack/<Stack rule>.md`,
    then the lenses in the profile's `Review lenses`, and apply them the same way.
@@ -167,7 +171,7 @@ references. No praise section, no extra prose.
 ### PR <number>: <title>
 Author: <login>  •  <base> → <head>  •  <files> files (+<adds>/−<dels>, <n> generated)  •  CI: <passing/failing>
 Spec: <ticket id and spec file in `Specs folder` | "no Jira story — <reason>" | "no Jira link — flagged">
-Size: <within budget | over budget: <n> non-generated lines — suggest splitting at <boundary>>
+Size: <within budget | over the guide, accepted in the spec: <n> non-generated lines — <reason from the Size cell> | over budget: <n> non-generated lines — suggest splitting at <boundary>>
 Reviewed: <n> of <m> files in full  (skimmed: <files — reason>; not reviewed: <generated snapshots, lock files>)
 Lenses: <applied>  (scoped out: <lens — reason>)
 

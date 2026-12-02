@@ -17,7 +17,7 @@ Shared by the Manage Account repos. These rules were in every repo's `AGENTS.md`
 ## Specs
 
 - Specs live in the Repo profile's `Specs folder` and are named by its `Spec file naming`. A new spec is written with the `spec-clarify` skill, so it has the sections, the sources and the positive and negative acceptance criteria the team expects.
-- Every spec has a "Work breakdown" table, one slice per pull request, with a single slice when the work is one pull request. A spec whose work would exceed the pull request size guide in [git-workflow.md](git-workflow.md), or that mixes concerns, stays one spec and is sliced in that table before development starts. Work is never split into child specs.
+- Every spec has a "Work breakdown" table, one slice per pull request, with a single slice when the work is one pull request. The work is sliced in that table at seams in its behaviour before development starts; the size guide in [git-workflow.md](git-workflow.md) is checked afterwards, and a slice over it is split at a seam or kept whole with its reason in the table. Work is never split into child specs.
 - A delivered spec, one whose story is merged, is a record of what was built and why. Never edit it, not even its open questions, decisions or notes. When new work changes something it decided, record the change and its reason in the new spec and name the spec it supersedes.
 - Edit a spec only while its own story is still in progress. A spec that already exists is never renamed.
 

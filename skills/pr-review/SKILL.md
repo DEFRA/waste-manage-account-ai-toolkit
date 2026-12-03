@@ -9,8 +9,9 @@ description: >
   blocking finding as confirmed or from reading, and classifies every finding as in-spec
   blocking, in-spec non-blocking, or valuable-but-out-of-scope (the last becomes a suggested new
   Jira story, never a change request). Produces a report for the human to act on. Never
-  approves, requests changes, or comments on GitHub unless explicitly told to. Use whenever asked
-  to review a PR, pull request, or someone else's branch or changes, for example "review PR #12",
+  approves or requests changes, and posts nothing on GitHub unless explicitly told to, then only
+  as one pending review with inline comments. Use whenever asked to
+  review a PR, pull request, or someone else's branch or changes, for example "review PR #12",
   "look at this pull request", "check Jane's PR", "gh pr review". For reviewing your own PR
   before requesting review, use pr-preflight instead.
 ---
@@ -20,8 +21,9 @@ description: >
 You are reviewing **someone else's** pull request in this repository. Your output
 is a report the human author or reviewer acts on. This repo requires at least one
 human developer to review and approve every PR (`rules/shared/git-workflow.md`); an
-AI review never substitutes for that, so you never approve, request changes, or
-post comments. Your value is making the human review faster and better informed.
+AI review never substitutes for that, so you never approve or request changes, and you
+post nothing unless the user asks you to. Your value is making the human review faster and better
+informed.
 
 This skill is tool-agnostic: it assumes only a shell with `git` and the `gh` CLI.
 If your tool supports subagents you may run the lenses below in parallel;
@@ -60,7 +62,8 @@ When the table or one of these entries is absent, stop and report
 - **Read-only on GitHub.** Use `gh pr view`, `gh pr diff`, `gh pr checks`, and
   `gh api` GET requests. Do not approve, request changes, comment, or react. If
   the user explicitly asks you to post specific findings after reading your
-  report, that is their call: post exactly what they approved, nothing more.
+  report, that is their call: post exactly what they approved, nothing more, as
+  "Posting, only when asked" below describes.
 - **Never modify code.** This is someone else's branch. Findings are reported,
   not fixed.
 - **Stay in spec.** The spec is: the linked Jira story's acceptance criteria and
@@ -201,10 +204,81 @@ Human review focus: <two or three places where judgement is needed — design, s
 Omit the "Acceptance criteria" section for Dependabot, docs-only and tiny PRs,
 and say so in the `Spec:` line.
 
+## Posting, only when asked
+
+Post nothing unless the user explicitly asks, and then only the findings they approved.
+
+### Write the comments
+
+Rewrite each approved finding for the author; do not paste the report line, its lens or its
+confirmation tag. Show the user the exact text, and post it once they approve it.
+
+- Friendly, clear and simple: usually two to five sentences, one issue per comment. When the same
+  issue is on several lines, comment once and name the others.
+- No severity labels such as "Blocker" or "Non-blocking". If something matters more, say why:
+  which input, and what the user or consumer sees.
+- Suggest a fix whenever there is one; otherwise ask a clear question. For a one-line fix, use a
+  suggestion block, on a single-line comment. It replaces the whole line, so copy the full line and
+  change only what is needed.
+- Do not present an undecided topic as agreed. When unsure whether it is decided, ask the user.
+- Claim only what you checked, and add no AI or tool attribution.
+- On a public repository, keep security weaknesses out of the review and raise them with the user
+  privately.
+
+### Post one pending review
+
+Check with `gh api user --jq .login` that `gh` is signed in as the account the user wants to post
+from. Then send every comment in one request, leaving out `event`, so the review stays pending and
+only its author sees it. Give `gh api` the full path, and give other `gh` commands
+`-R <owner>/<repo>`: `gh` cannot find the repository from a remote that uses an SSH host alias.
+
+````bash
+gh api repos/<owner>/<repo>/pulls/<n>/reviews -X POST --input - <<'JSON'
+{
+  "body": "Thanks for this, the change is easy to follow. I left one comment with a suggested fix.\n\nOne idea beyond this pull request, perhaps for a new story: ...",
+  "comments": [
+    {
+      "path": "<file path from the repository root>",
+      "line": 42,
+      "side": "RIGHT",
+      "body": "Small one: an empty list reaches this loop and returns nothing. How about returning early?\n\n```suggestion\n    if (items.length === 0) return defaults\n```"
+    }
+  ]
+}
+JSON
+````
+
+- A finding tied to a line is one entry in `comments`. `line` is the line number in the new version
+  of the file and must be in the pull request diff. For a range, add `start_line` and
+  `"start_side": "RIGHT"`; `line` is then the last line.
+- A finding with no diff line, such as a cross-cutting point or a suggested new story, goes in the
+  review `body`, worded as a suggestion when it is out of scope. Never post it with
+  `gh pr comment`.
+- When the API rejects a line as not in the diff, nothing is posted. Move that finding into the
+  `body`, naming its file and line, send the request again, and tell the user which finding moved.
+- When the user already has a pending review on this pull request, the API refuses a second one.
+  Tell them and let them decide; never delete their draft.
+
+Report the review's link and `id`, and repeat the `body` text so the user can paste it if they
+submit on GitHub and the summary box is empty.
+
+### Submit only when told
+
+Submit only when the user says so, as a comment. Never use `APPROVE` or `REQUEST_CHANGES`.
+
+```bash
+gh api repos/<owner>/<repo>/pulls/<n>/reviews/<review id>/events -X POST \
+  -f event=COMMENT -f body='<the review body>'
+```
+
 ## Anti-patterns
 
-- Approving, requesting changes, commenting, or reacting on GitHub. The human
-  does that, using your report.
+- Approving, requesting changes, or reacting on GitHub. The human does that,
+  using your report.
+- Posting findings with `gh pr comment`: they land on the conversation tab, where
+  they cannot be replied to or resolved on the line they are about.
+- Posting anything without being asked, or submitting a review the user did not
+  ask you to submit.
 - Requesting out-of-scope work in the PR instead of drafting a story for it.
 - Applying a standard to lines the PR never touched and calling it blocking.
 - Labelling a finding `confirmed` without having reproduced it, or claiming full

@@ -1,9 +1,9 @@
 # pr-review
 
 Reviews a colleague's pull request against the linked Jira story, its spec and this repo's
-standards, and gives you a report to act on. It reads only: it never approves, requests changes
-or comments on GitHub. A human still reviews and approves every pull request; this skill makes
-that review faster and better informed.
+standards, and gives you a report to act on. It never approves or requests changes, and posts
+nothing on GitHub unless you ask. A human still reviews and approves every pull request; this
+skill makes that review faster and better informed.
 
 The agent-facing procedure is in [SKILL.md](SKILL.md); this file is for developers. To check
 your own pull request before asking for review, use [pr-preflight](../pr-preflight/README.md).
@@ -59,4 +59,5 @@ trust first.
 - Read the files it skimmed and the places named under "Human review focus".
 - Post findings to GitHub yourself, in your own words.
 - If you want the agent to post specific findings, say so explicitly; it posts only what you
-  approve.
+  approve, as one pending review with inline comments. Only you see it until you submit it, or
+  tell the agent to.

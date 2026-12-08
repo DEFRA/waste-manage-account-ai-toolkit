@@ -202,3 +202,39 @@ write_onboarded_repo_with_constraints() {
   [ -z "$stderr" ]
   [ "$output" = "doc/constraints.md:1: restates a toolkit rule (matches 'size guide')" ]
 }
+
+@test "check-consumer.sh follows only the first link under Constraints" {
+  write_onboarded_agents_md \
+    '## Constraints' \
+    '' \
+    'Read [doc/constraints.md](doc/constraints.md) first.' \
+    'Then read [doc/other.md](doc/other.md).'
+  mkdir -p "$REPO/doc"
+  printf 'Follow the size guide.\n' > "$REPO/doc/constraints.md"
+  printf 'Follow the size guide.\n' > "$REPO/doc/other.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "doc/constraints.md:1: restates a toolkit rule (matches 'size guide')" ]
+}
+
+@test "check-consumer.sh ignores a link after the Constraints section ends" {
+  write_onboarded_agents_md \
+    '## Constraints' \
+    '' \
+    'Read doc/constraints.md first.' \
+    '' \
+    '## Layout' \
+    '' \
+    'See [doc/constraints.md](doc/constraints.md).'
+  mkdir -p "$REPO/doc"
+  printf 'Follow the size guide.\n' > "$REPO/doc/constraints.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}

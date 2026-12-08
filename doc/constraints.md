@@ -24,6 +24,8 @@ this file wins.
 - A change to a skill, `install.sh`, the session-start hook or `shared-instructions.md` keeps it
   working in both Claude Code and Codex (the `two-tools` lens).
 - Never edit a delivered spec. A change to what a delivered spec decided is a new spec.
+- A script that the session-start hook and a skill both run lives in the root `scripts/` folder;
+  a script that only one skill runs stays in that skill's `scripts/` folder.
 
 ## Tests
 

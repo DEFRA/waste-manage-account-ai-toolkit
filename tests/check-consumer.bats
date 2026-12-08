@@ -190,3 +190,15 @@ write_onboarded_repo_with_constraints() {
   [ "$(cksum < "$REPO/AGENTS.md")" = "$before_agents" ]
   [ "$(cksum < "$REPO/doc/constraints.md")" = "$before_constraints" ]
 }
+
+@test "check-consumer.sh scans the constraints file of an AGENTS.md with CRLF line endings" {
+  printf '# Repo\r\n\r\n## Repo profile\r\n\r\n## Constraints\r\n\r\nRead [doc/constraints.md](doc/constraints.md) first.\r\n' > "$REPO/AGENTS.md"
+  mkdir -p "$REPO/doc"
+  printf 'Follow the size guide.\n' > "$REPO/doc/constraints.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "doc/constraints.md:1: restates a toolkit rule (matches 'size guide')" ]
+}

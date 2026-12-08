@@ -37,7 +37,7 @@ report_restated_rules() {
 constraints_path() {
   local repo=$1 target
   target=$(awk '
-    /^## / { in_constraints = ($0 ~ /^## Constraints[ \t]*$/); next }
+    /^## / { in_constraints = ($0 ~ /^## Constraints[ \t\r]*$/); next }
     in_constraints && match($0, /\]\([^)]+\)/) { print substr($0, RSTART + 2, RLENGTH - 3); exit }
   ' "$repo/AGENTS.md")
   target=${target#./}

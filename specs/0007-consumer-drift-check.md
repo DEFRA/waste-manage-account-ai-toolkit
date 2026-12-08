@@ -114,7 +114,7 @@ template lacks; anything the repo adds (a field, a heading, a checklist item) is
 | Part | Taken from | The repo's template has it when |
 |---|---|---|
 | Heading | every heading line of the toolkit's template, read when the script runs | a line outside a comment equals it, ignoring trailing spaces |
-| Labelled field | every line of the toolkit's template that starts with a label: `Jira:`, `Spec:`, `Size:`, `**Environment:**`, `**Preconditions:**` today | a line outside a comment starts with the same label |
+| Labelled field | the array `OWNED_FIELDS` in the script: `Jira:`, `Spec:`, `Size:`, `**Environment:**` and `**Preconditions:**` | a line outside a comment starts with the label |
 | Owned checklist item | the array `OWNED_CHECKLIST_ITEMS` in the script: ``- [ ] Size counted and given on the `Size:` line above`` and `- [ ] Full gate run locally:` | a line outside a comment starts with the item's text |
 | Owned phrase | the array `OWNED_PHRASES` in the script: `over the guide, accepted in the spec` | the phrase is anywhere in the file, inside a comment or not |
 
@@ -143,11 +143,15 @@ template was not checked` or `<path>: not found; the template was not checked`, 
 this paragraph to the end of `additionalContext`:
 
 ```text
-Toolkit drift check: this repo restates a rule the toolkit owns, or its pull request template
-lacks a part of the toolkit's. Tell the developer once, in your first reply of this session, and
-change nothing yourself unless asked:
-<the findings, one per line>
+Toolkit drift check: the lines below are what the toolkit's check reports for this repo. Tell
+the developer once, in your first reply of this session, and change nothing yourself unless
+asked:
+<the lines the script printed, one per line>
 ```
+
+- The paragraph says only that the check reports the lines; each line says what it found. So it
+  is as true for a "was not checked" line as for a restated rule or a missing template part, and
+  the hook passes every line on unchanged.
 
 - At most 20 findings are added; when there are more, a last line says `and <n> more: run
   scripts/check-consumer.sh in the toolkit folder to see them all`.
@@ -200,14 +204,14 @@ the report. This is how Codex gets the warning.
 Four pull requests, one per seam: the script with its first check, the second check, and one for
 each caller, because each is reviewed with its own question (are the patterns narrow enough; is
 the structure comparison right; can the hook still never fail; does preflight stay non-blocking).
-Criterion 22 holds for every slice.
+Criterion 23 holds for every slice.
 
 | Slice | Work | Criteria | Size | Verified by |
 |---|---|---|---|---|
 | 1 | "The script" and "Restated rules": `scripts/check-consumer.sh` with its arguments, the onboarded test and `RESTATED_RULE_PATTERNS`; `tests/check-consumer.bats`; `scripts/*.sh` in `check_shell_scripts`; the `AGENTS.md` and `doc/constraints.md` lines. Stops before the pull request template. Interim: nothing runs the script yet, and it reports restated rules only; slice 2 adds the template, slices 3 and 4 the callers. | 1 to 9 | well within the guide | Script behaviour: `tests/check-consumer.bats` holds the full cases, criteria 1 to 8. The `shellcheck` glob: `tests/verify.bats`, criterion 9. No level above: bats on the script is the only level this repo has. |
-| 2 | "Pull request template": the structure comparison, `OWNED_CHECKLIST_ITEMS` and `OWNED_PHRASES` in `scripts/check-consumer.sh`. Interim: still nothing runs the script. | 10 to 16 | well within the guide | `tests/check-consumer.bats` holds the full cases, criteria 10 to 16, on fixture templates built from a copy of `templates/PULL_REQUEST_TEMPLATE.md`. |
-| 3 | "Session-start hook": the call and the paragraph in `hooks/session-start.sh`; the README's "Drift check" section. Interim: Claude Code warns, Codex does not until slice 4. | 17 to 20 | well within the guide | `tests/hook.bats` holds the full cases, criteria 17 to 20, run against the real script: that is the wiring case. The three tests it has today pass unedited. The manual check in Notes for what Claude Code does with the paragraph. |
-| 4 | "pr-preflight": step 9, the report section and the anti-pattern in `skills/pr-preflight/SKILL.md`; its README; `check_drift_check_is_called` in `verify.sh`. | 21 | well within the guide | `tests/verify.bats`: criterion 21. The skill's text is read by a person: the manual checks in Notes, in Claude Code and in Codex. |
+| 2 | "Pull request template": the structure comparison, `OWNED_FIELDS`, `OWNED_CHECKLIST_ITEMS` and `OWNED_PHRASES` in `scripts/check-consumer.sh`. Interim: still nothing runs the script. | 10 to 16 | well within the guide | `tests/check-consumer.bats` holds the full cases, criteria 10 to 16, on fixture templates built from a copy of `templates/PULL_REQUEST_TEMPLATE.md`. |
+| 3 | "Session-start hook": the call and the paragraph in `hooks/session-start.sh`; the README's "Drift check" section. Interim: Claude Code warns, Codex does not until slice 4. | 17 to 21 | well within the guide | `tests/hook.bats` holds the full cases, criteria 17 to 21, run against the real script: that is the wiring case. The three tests it has today pass unedited. The manual check in Notes for what Claude Code does with the paragraph. |
+| 4 | "pr-preflight": step 9, the report section and the anti-pattern in `skills/pr-preflight/SKILL.md`; its README; `check_drift_check_is_called` in `verify.sh`. | 22 | well within the guide | `tests/verify.bats`: criterion 22. The skill's text is read by a person: the manual checks in Notes, in Claude Code and in Codex. |
 
 ## Acceptance Criteria
 
@@ -233,7 +237,7 @@ profile names `.github/PULL_REQUEST_TEMPLATE.md`:
 
 - [ ] 10. A template that is the toolkit's with the repo's own text in every comment, an added `**Credentials:**` field, an added heading and added checklist items, and the five unowned checklist items reworded, gives no finding.
 - [ ] 11. A template without one of the toolkit's headings prints `<path>: lacks the heading '<heading>'`.
-- [ ] 12. A template without one of the labelled fields prints `<path>: lacks the field '<label>'`.
+- [ ] 12. A template without one of the five labelled fields in `OWNED_FIELDS` prints `<path>: lacks the field '<label>'`.
 - [ ] 13. A template without an owned checklist item prints `<path>: lacks the checklist item '<item>'`, and one without the owned phrase prints `<path>: lacks 'over the guide, accepted in the spec'`.
 - [ ] 14. Negative: a heading, a labelled field or an owned checklist item that appears only inside an HTML comment, on one line or across several, is reported as lacking.
 - [ ] 15. Negative: with no `Pull request template` entry in the Repo profile, or an entry naming a file that does not exist, it prints the one "was not checked" line, still prints the restated-rule findings, and exits 0.
@@ -245,14 +249,15 @@ profile names `.github/PULL_REQUEST_TEMPLATE.md`:
 - [ ] 18. Negative: in an onboarded project with no finding, `additionalContext` does not hold "Toolkit drift check".
 - [ ] 19. Negative: when `scripts/check-consumer.sh` is missing from the toolkit folder, or exits non-zero, the hook exits 0 and prints the shared instructions without the paragraph.
 - [ ] 20. With more than 20 findings, `additionalContext` holds the first 20 and a line `and <n> more`, with the right `<n>`.
+- [ ] 21. When the only line the script prints is a "was not checked" line, `additionalContext` holds the paragraph and that line, and nothing in it says that the repo restates a rule or that its template lacks a part.
 
 `verify.sh`, on a copy of the repo in `tests/verify.bats`:
 
-- [ ] 21. It fails, naming the file, when `hooks/session-start.sh` or `skills/pr-preflight/SKILL.md` does not hold `scripts/check-consumer.sh`.
+- [ ] 22. It fails, naming the file, when `hooks/session-start.sh` or `skills/pr-preflight/SKILL.md` does not hold `scripts/check-consumer.sh`.
 
 Every slice:
 
-- [ ] 22. `./verify.sh` prints `PASS` and `bats tests/` passes, with every test that existed before the slice passing unedited.
+- [ ] 23. `./verify.sh` prints `PASS` and `bats tests/` passes, with every test that existed before the slice passing unedited.
 
 ## Out of Scope
 
@@ -288,6 +293,7 @@ Every slice:
 | Which files are read | `AGENTS.md`, the constraints file its `## Constraints` section links to, and the file the Repo profile's `Pull request template` names. No path is guessed: a missing link is skipped and a missing template entry is said. Proposed by the skill and confirmed by the author, 8 December 2026. |
 | Exit status | 0 with or without findings; 2 for a wrong argument. Proposed by the skill and confirmed by the author, 8 December 2026. |
 | Hook limits | At most 20 findings in the context; a failing script never stops the shared instructions loading. Proposed by the skill and confirmed by the author, 8 December 2026. |
+| Review of the spec | Two points from the review of pull request DEFRA/waste-manage-account-ai-toolkit#18, 8 December 2026. The labelled fields are a fixed array, `OWNED_FIELDS`, like the checklist items and the phrases, so no one has to decide what counts as a label. The hook's paragraph says only that the check reports the lines below, so a "was not checked" line is passed on without a claim it does not support; criterion 21 pins that, and the later criteria are renumbered 22 and 23. Author, 8 December 2026. |
 | Earlier specs | `specs/0006-slice-by-behaviour.md` left a consuming repo's template to take the new `Size:` comment "when they next touch it"; that stands, and this check is what tells them. `specs/0001-centralise-ai-skills-and-rules.md` decided that the hook loads the shared instructions; it still does, first and regardless of this check. Neither spec is edited. |
 | Type, priority, risk | Improvement, P3, low. Proposed by the skill and confirmed by the author, 8 December 2026. |
 

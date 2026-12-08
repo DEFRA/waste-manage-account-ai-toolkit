@@ -14,6 +14,12 @@ write_onboarded_agents_md() {
   printf '%s\n' "$@" >> "$REPO/AGENTS.md"
 }
 
+write_onboarded_repo_with_constraints() {
+  write_onboarded_agents_md '' '## Constraints' '' 'Read [doc/constraints.md](doc/constraints.md) first.'
+  mkdir -p "$REPO/doc"
+  printf '%s\n' "$@" > "$REPO/doc/constraints.md"
+}
+
 @test "check-consumer.sh prints nothing for a folder with no AGENTS.md" {
   printf 'Follow the size guide.\n' > "$REPO/README.md"
 
@@ -88,4 +94,99 @@ write_onboarded_agents_md() {
 
   [ "$status" -eq 0 ]
   [ -z "$output" ]
+}
+
+@test "check-consumer.sh reports each restated rule in the linked constraints file" {
+  write_onboarded_repo_with_constraints \
+    '# Constraints' \
+    'Keep a pull request under 800 lines.' \
+    'Follow the SIZE GUIDE.' \
+    'Every spec has a Work Breakdown.' \
+    'Work is Split By behaviour.' \
+    'A small change Stays One Spec.'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = "doc/constraints.md:2: restates a toolkit rule (matches '800')" ]
+  [ "${lines[1]}" = "doc/constraints.md:3: restates a toolkit rule (matches 'size guide')" ]
+  [ "${lines[2]}" = "doc/constraints.md:4: restates a toolkit rule (matches 'work breakdown')" ]
+  [ "${lines[3]}" = "doc/constraints.md:5: restates a toolkit rule (matches 'split by')" ]
+  [ "${lines[4]}" = "doc/constraints.md:6: restates a toolkit rule (matches 'stays one spec')" ]
+  [ "${#lines[@]}" -eq 5 ]
+}
+
+@test "check-consumer.sh prints nothing for constraints with no restated rule" {
+  write_onboarded_repo_with_constraints '# Constraints' 'Run the gate before every commit.'
+
+  run "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh follows a ./ link with an anchor, only under Constraints" {
+  write_onboarded_agents_md \
+    'See [the readme](README.md).' \
+    '' \
+    '## Constraints' \
+    '' \
+    'Read [the code rules](./doc/constraints.md#code).'
+  printf 'Follow the size guide.\n' > "$REPO/README.md"
+  mkdir -p "$REPO/doc"
+  printf '# Constraints\nFollow the size guide.\n' > "$REPO/doc/constraints.md"
+
+  run "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ "$output" = "doc/constraints.md:2: restates a toolkit rule (matches 'size guide')" ]
+}
+
+@test "check-consumer.sh checks only AGENTS.md when there is no Constraints section" {
+  write_onboarded_agents_md 'Follow the size guide.'
+  mkdir -p "$REPO/doc"
+  printf 'Follow the size guide.\n' > "$REPO/doc/constraints.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+}
+
+@test "check-consumer.sh checks only AGENTS.md when Constraints has no link" {
+  write_onboarded_agents_md 'Follow the size guide.' '' '## Constraints' '' 'Read doc/constraints.md first.'
+  mkdir -p "$REPO/doc"
+  printf 'Follow the size guide.\n' > "$REPO/doc/constraints.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+}
+
+@test "check-consumer.sh checks only AGENTS.md when the linked file is missing" {
+  write_onboarded_agents_md 'Follow the size guide.' '' '## Constraints' '' 'Read [doc/constraints.md](doc/constraints.md) first.'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+}
+
+@test "check-consumer.sh leaves every fixture file unchanged" {
+  write_onboarded_repo_with_constraints '# Constraints' 'Follow the size guide.'
+  printf 'Stays one spec.\n' >> "$REPO/AGENTS.md"
+  before_agents=$(cksum < "$REPO/AGENTS.md")
+  before_constraints=$(cksum < "$REPO/doc/constraints.md")
+
+  run "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -n "$output" ]
+  [ "$(cksum < "$REPO/AGENTS.md")" = "$before_agents" ]
+  [ "$(cksum < "$REPO/doc/constraints.md")" = "$before_constraints" ]
 }

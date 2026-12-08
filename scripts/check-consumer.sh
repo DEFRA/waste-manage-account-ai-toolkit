@@ -34,6 +34,16 @@ report_restated_rules() {
   done
 }
 
+constraints_path() {
+  local repo=$1 target
+  target=$(awk '
+    /^## / { in_constraints = ($0 ~ /^## Constraints[ \t]*$/); next }
+    in_constraints && match($0, /\]\([^)]+\)/) { print substr($0, RSTART + 2, RLENGTH - 3); exit }
+  ' "$repo/AGENTS.md")
+  target=${target#./}
+  echo "${target%%#*}"
+}
+
 is_onboarded() {
   local repo=$1
   [[ -f "$repo/AGENTS.md" ]] && grep -q '^## Repo profile[[:space:]]*$' "$repo/AGENTS.md"
@@ -51,3 +61,8 @@ fi
 is_onboarded "$repo" || exit 0
 
 report_restated_rules "$repo" AGENTS.md
+
+constraints=$(constraints_path "$repo")
+if [[ -n $constraints && -f "$repo/$constraints" ]]; then
+  report_restated_rules "$repo" "$constraints"
+fi

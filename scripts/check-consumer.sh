@@ -27,10 +27,10 @@ report_restated_rules() {
     else
       hits=$(grep -inF "$pattern" "$repo/$path" || true)
     fi
-    while IFS= read -r line_number; do
+    while IFS=: read -r line_number _; do
       [[ -n $line_number ]] || continue
       echo "$path:$line_number: restates a toolkit rule (matches '$pattern')"
-    done <<< "$(cut -d: -f1 <<< "$hits")"
+    done <<< "$hits"
   done
 }
 

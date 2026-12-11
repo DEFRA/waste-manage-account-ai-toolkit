@@ -20,6 +20,15 @@ if [[ -x "$DRIFT_CHECK" ]]; then
   findings=$("$DRIFT_CHECK" "$PROJECT_DIR" 2>/dev/null) || findings=""
 fi
 
+MAX_FINDINGS=20
+if [[ -n $findings ]]; then
+  finding_count=$(grep -c '' <<< "$findings")
+  if (( finding_count > MAX_FINDINGS )); then
+    findings="$(head -n "$MAX_FINDINGS" <<< "$findings")
+and $((finding_count - MAX_FINDINGS)) more: run scripts/check-consumer.sh in the toolkit folder to see them all"
+  fi
+fi
+
 json_escape() {
   local text=$1
   text=${text//\\/\\\\}

@@ -19,13 +19,21 @@ usage_error() {
   exit 2
 }
 
-report_restated_rules() {
-  local repo=$1 path=$2 pattern hits line_number
+# grep exits 1 when nothing matches, which is a normal answer here; any
+# other failure stops the script.
+grep_lines() {
+  local status=0
+  grep "$@" || status=$?
+  (( status <= 1 )) || return "$status"
+}
+
+restated_rule_findings() {
+  local file=$1 path=$2 pattern hits line_number
   for pattern in "${RESTATED_RULE_PATTERNS[@]}"; do
     if [[ $pattern =~ ^[0-9]+$ ]]; then
-      hits=$(grep -inE "(^|[^0-9])${pattern}([^0-9]|\$)" "$repo/$path" || true)
+      hits=$(grep_lines -inE "(^|[^0-9])${pattern}([^0-9]|\$)" "$file") || return
     else
-      hits=$(grep -inF "$pattern" "$repo/$path" || true)
+      hits=$(grep_lines -inF "$pattern" "$file") || return
     fi
     while IFS=: read -r line_number _; do
       [[ -n $line_number ]] || continue
@@ -34,12 +42,28 @@ report_restated_rules() {
   done
 }
 
+report_restated_rules() {
+  local repo=$1 path=$2 findings
+  if [[ ! -r "$repo/$path" ]]; then
+    echo "check-consumer.sh: cannot read $path" >&2
+    return
+  fi
+  findings=$(restated_rule_findings "$repo/$path" "$path")
+  [[ -z $findings ]] || sort -s -t: -k2,2n <<< "$findings"
+}
+
 constraints_path() {
   local repo=$1 target
   target=$(awk '
     /^## / { in_constraints = ($0 ~ /^## Constraints[ \t\r]*$/); next }
     in_constraints && match($0, /\]\([^)]+\)/) { print substr($0, RSTART + 2, RLENGTH - 3); exit }
   ' "$repo/AGENTS.md")
+  if [[ $target == '<'* ]]; then
+    target=${target#<}
+    target=${target%%>*}
+  else
+    target=${target%%[[:space:]]*}
+  fi
   target=${target#./}
   echo "${target%%#*}"
 }

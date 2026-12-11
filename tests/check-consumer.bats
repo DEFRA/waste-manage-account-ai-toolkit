@@ -238,3 +238,58 @@ write_onboarded_repo_with_constraints() {
   [ -z "$stderr" ]
   [ -z "$output" ]
 }
+
+@test "check-consumer.sh prints the findings of a file in line order" {
+  write_onboarded_repo_with_constraints \
+    'Follow the size guide.' \
+    'Keep a pull request under 800 lines.' \
+    'Split by the size guide.'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = "doc/constraints.md:1: restates a toolkit rule (matches 'size guide')" ]
+  [ "${lines[1]}" = "doc/constraints.md:2: restates a toolkit rule (matches '800')" ]
+  [ "${lines[2]}" = "doc/constraints.md:3: restates a toolkit rule (matches 'size guide')" ]
+  [ "${lines[3]}" = "doc/constraints.md:3: restates a toolkit rule (matches 'split by')" ]
+  [ "${#lines[@]}" -eq 4 ]
+}
+
+@test "check-consumer.sh says once that it cannot read the constraints file" {
+  [ "$(id -u)" -ne 0 ] || skip "root can read a file with no permissions"
+  write_onboarded_repo_with_constraints 'Follow the size guide.'
+  printf 'Stays one spec.\n' >> "$REPO/AGENTS.md"
+  chmod 000 "$REPO/doc/constraints.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+  chmod 644 "$REPO/doc/constraints.md"
+
+  [ "$status" -eq 0 ]
+  [ "$stderr" = "check-consumer.sh: cannot read doc/constraints.md" ]
+  [ "$output" = "AGENTS.md:11: restates a toolkit rule (matches 'stays one spec')" ]
+}
+
+@test "check-consumer.sh follows a constraints link that has a title" {
+  write_onboarded_agents_md '## Constraints' '' 'Read [c](doc/constraints.md "The constraints") first.'
+  mkdir -p "$REPO/doc"
+  printf 'Follow the size guide.\n' > "$REPO/doc/constraints.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "doc/constraints.md:1: restates a toolkit rule (matches 'size guide')" ]
+}
+
+@test "check-consumer.sh follows a constraints link in angle brackets" {
+  write_onboarded_agents_md '## Constraints' '' 'Read [c](<doc/my constraints.md>) first.'
+  mkdir -p "$REPO/doc"
+  printf 'Follow the size guide.\n' > "$REPO/doc/my constraints.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "doc/my constraints.md:1: restates a toolkit rule (matches 'size guide')" ]
+}

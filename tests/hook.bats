@@ -38,3 +38,41 @@ setup() {
   [ "$status" -eq 0 ]
   [ -z "$output" ]
 }
+
+@test "session-start.sh appends the drift check findings after the shared instructions" {
+  printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n|---|---|\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\n\nFollow the size guide.\n' > "$PROJECT/AGENTS.md"
+  mkdir -p "$PROJECT/.github"
+  cp "$TOOLKIT/templates/PULL_REQUEST_TEMPLATE.md" "$PROJECT/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run "$HOOK"
+
+  [ "$status" -eq 0 ]
+  jq -e . <<< "$output" > /dev/null
+  context="$(jq -r '.hookSpecificOutput.additionalContext' <<< "$output")"
+  [[ $context == *"# Manage Account AI toolkit: shared instructions"*"Toolkit drift check: "*"AGENTS.md:9: restates a toolkit rule (matches 'size guide')" ]]
+}
+
+@test "session-start.sh adds no Toolkit drift check paragraph when the check finds nothing" {
+  printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n|---|---|\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\n' > "$PROJECT/AGENTS.md"
+  mkdir -p "$PROJECT/.github"
+  cp "$TOOLKIT/templates/PULL_REQUEST_TEMPLATE.md" "$PROJECT/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run "$HOOK"
+
+  [ "$status" -eq 0 ]
+  context="$(jq -r '.hookSpecificOutput.additionalContext' <<< "$output")"
+  [[ $context == *"# Manage Account AI toolkit: shared instructions"* ]]
+  [[ $context != *"Toolkit drift check"* ]]
+}
+
+@test "session-start.sh passes a was-not-checked line on under the Toolkit drift check paragraph" {
+  printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n' > "$PROJECT/AGENTS.md"
+
+  run "$HOOK"
+
+  [ "$status" -eq 0 ]
+  context="$(jq -r '.hookSpecificOutput.additionalContext' <<< "$output")"
+  [[ $context == *"Toolkit drift check: "*"AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked" ]]
+  [[ $context != *"restates a toolkit rule"* ]]
+  [[ $context != *": lacks "* ]]
+}

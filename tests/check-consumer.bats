@@ -495,3 +495,77 @@ write_onboarded_repo_with_constraints() {
   [ -z "$stderr" ]
   [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the checklist item '- [ ] Full gate run locally:'" ]
 }
+
+@test "check-consumer.sh prints nothing for a template customised for the repo" {
+  write_onboarded_agents_md
+  cat > "$REPO/.github/PULL_REQUEST_TEMPLATE.md" <<'TEMPLATE'
+<!-- Title: ABC-1: Short summary. Use the story key, or no prefix for tooling work. -->
+
+## Why
+
+<!-- Say what the service gains from this change. -->
+
+Jira: <!-- the story key, or "none" for tooling work -->
+Spec: <!-- the file in specs/, or "none" -->
+Size: <!-- N changed lines without the lock file; or: over the guide, accepted in the spec: <reason> -->
+**Credentials:** <!-- the vault entry the reviewer needs -->
+
+## What changed
+
+- <!-- One bullet per behaviour of the service -->
+
+## How to test
+
+<!-- What a tester needs to check this change on the service.
+     A tooling PR says "No behaviour change" and why. -->
+
+**Environment:** <!-- npm run dev with the local stack up -->
+**Preconditions:** <!-- a seeded account in the local database -->
+
+### Steps
+
+1. <!-- Sign in. Expected: the dashboard -->
+2. <!-- Negative case: an expired session. Expected: the sign-in page -->
+
+### Automated tests
+
+- <!-- The unit and journey tests for this change -->
+
+### Not covered
+
+- <!-- What only the test environment can show -->
+
+### Rollback
+
+- <!-- How to undo the release -->
+
+## Checklist
+
+- [ ] Size counted and given on the `Size:` line above
+- [ ] Full gate run locally: npm test, then npm run lint
+- [ ] Unit and journey tests cover the change
+- [ ] No personal data or secrets in code, logs or fixtures
+- [ ] README and spec match the new behaviour
+- [ ] Every new package pinned, with the reason in the description
+- [ ] Accessibility checked on every changed page
+- [ ] Feature flag named in the description
+TEMPLATE
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh prints nothing for a copy of this repo" {
+  COPY="$BATS_TEST_TMPDIR/toolkit"
+  mkdir -p "$COPY"
+  cp -R "$BATS_TEST_DIRNAME/../." "$COPY"
+
+  run --separate-stderr "$CHECK" "$COPY"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}

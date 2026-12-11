@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Reports where an onboarded consuming repo has drifted from the toolkit. It
+# only reads, and exits 0 with or without findings: the check warns, it never
+# blocks.
+set -euo pipefail
+
+USAGE="Usage: check-consumer.sh [<repo folder>]"
+
+RESTATED_RULE_PATTERNS=(
+  '800'
+  'size guide'
+  'work breakdown'
+  'split by'
+  'stays one spec'
+)
+
+usage_error() {
+  echo "$USAGE" >&2
+  exit 2
+}
+
+# grep exits 1 when nothing matches, which is a normal answer here; any
+# other failure stops the script.
+grep_lines() {
+  local status=0
+  grep "$@" || status=$?
+  (( status <= 1 )) || return "$status"
+}
+
+restated_rule_findings() {
+  local file=$1 path=$2 pattern hits line_number
+  for pattern in "${RESTATED_RULE_PATTERNS[@]}"; do
+    if [[ $pattern =~ ^[0-9]+$ ]]; then
+      hits=$(grep_lines -inE "(^|[^0-9])${pattern}([^0-9]|\$)" "$file") || return
+    else
+      hits=$(grep_lines -inF "$pattern" "$file") || return
+    fi
+    while IFS=: read -r line_number _; do
+      [[ -n $line_number ]] || continue
+      echo "$path:$line_number: restates a toolkit rule (matches '$pattern')"
+    done <<< "$hits"
+  done
+}
+
+report_restated_rules() {
+  local repo=$1 path=$2 findings
+  if [[ ! -r "$repo/$path" ]]; then
+    echo "check-consumer.sh: cannot read $path" >&2
+    return
+  fi
+  findings=$(restated_rule_findings "$repo/$path" "$path")
+  [[ -z $findings ]] || sort -s -t: -k2,2n <<< "$findings"
+}
+
+constraints_path() {
+  local repo=$1 target
+  target=$(awk '
+    /^## / { in_constraints = ($0 ~ /^## Constraints[ \t\r]*$/); next }
+    in_constraints && match($0, /\]\([^)]+\)/) { print substr($0, RSTART + 2, RLENGTH - 3); exit }
+  ' "$repo/AGENTS.md")
+  if [[ $target == '<'* ]]; then
+    target=${target#<}
+    target=${target%%>*}
+  else
+    target=${target%%[[:space:]]*}
+  fi
+  target=${target#./}
+  echo "${target%%#*}"
+}
+
+is_onboarded() {
+  local repo=$1
+  [[ -f "$repo/AGENTS.md" ]] && grep -q '^## Repo profile[[:space:]]*$' "$repo/AGENTS.md"
+}
+
+(( $# <= 1 )) || usage_error
+[[ ${1:-} != -* ]] || usage_error
+
+repo="${1:-.}"
+if [[ ! -d "$repo" ]]; then
+  echo "check-consumer.sh: $repo is not a folder" >&2
+  exit 2
+fi
+
+is_onboarded "$repo" || exit 0
+
+report_restated_rules "$repo" AGENTS.md
+
+constraints=$(constraints_path "$repo")
+if [[ -n $constraints && -f "$repo/$constraints" ]]; then
+  report_restated_rules "$repo" "$constraints"
+fi

@@ -18,12 +18,15 @@ this file wins.
 
 - Skills, shared rules and templates stay generic. A skill or template reads what is particular to
   a repo from that repo's Repo profile or constraints file; it never names a consuming repo, a
-  project, a port or a command of one. `./verify.sh` checks its token lists; review checks the
-  rest (the `generic` lens).
+  project, a port or a command of one. The same holds for the root `scripts/` folder, which every
+  onboarded consuming repo runs. `./verify.sh` checks its token lists in `skills/` and `scripts/`;
+  review checks the rest (the `generic` lens).
 - A stack rule may name its stack's tools; `rules/shared/` may not (`./verify.sh` checks).
 - A change to a skill, `install.sh`, the session-start hook or `shared-instructions.md` keeps it
   working in both Claude Code and Codex (the `two-tools` lens).
 - Never edit a delivered spec. A change to what a delivered spec decided is a new spec.
+- A script that the session-start hook and a skill both run lives in the root `scripts/` folder;
+  a script that only one skill runs stays in that skill's `scripts/` folder.
 
 ## Tests
 

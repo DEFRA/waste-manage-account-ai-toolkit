@@ -9,7 +9,7 @@ The shared AI-assisted development skills and rules for the Manage Account repos
 | Stack rule | `shell-markdown` |
 | Gate commands | `./verify.sh`<br>`bats tests/` |
 | Gate prerequisites | `shellcheck`, `jq` and `bats` on the PATH |
-| Test projects | `tests/hook.bats`: the session-start hook; `tests/install.bats`: `install.sh`; `tests/slice.bats`: `slice.sh`; `tests/verify.bats`: `verify.sh` |
+| Test projects | `tests/hook.bats`: the session-start hook; `tests/install.bats`: `install.sh`; `tests/slice.bats`: `slice.sh`; `tests/verify.bats`: `verify.sh`; `tests/check-consumer.bats`: `scripts/check-consumer.sh` |
 | Specs folder | `specs/` |
 | Spec file naming | `NNNN-<ticket-id>-slug.md`, without the ticket id when the work has no Jira story |
 | Frozen artefacts | Delivered specs: `specs/0001-centralise-ai-skills-and-rules.md`, `specs/0002-toolkit-verification-gate.md`, and each later spec once its last slice merges |
@@ -41,6 +41,7 @@ templates/gitignore          the ralph loop entries for the consuming repo's `.g
 .claude-plugin/              plugin.json and marketplace.json, for Claude Code
 install.sh                   installer for Codex
 hooks/                       session-start hook that loads shared-instructions.md in Claude Code
+scripts/                     check-consumer.sh, which reports drift in a consuming repo
 AGENTS.md, verify.sh         this repo's own rules and gate
 doc/constraints.md           this repo's own constraints
 .claude/settings.json        prompts a contributor to install the plugin; turns off tool attribution

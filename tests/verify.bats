@@ -50,6 +50,25 @@ setup() {
   [[ $output == *"FAIL: skills/ contains the repo-specific token 'ECV-'"* ]]
 }
 
+@test "verify.sh fails when a script in scripts/ contains a repo-specific token" {
+  echo "# Run the Api.Tests project." >> scripts/check-consumer.sh
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: scripts/ contains the repo-specific token 'Api.Tests'"* ]]
+}
+
+@test "verify.sh fails when a script in scripts/ has a shellcheck problem" {
+  mkdir -p scripts
+  printf '#!/usr/bin/env bash\necho $1\n' > scripts/bad.sh
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: shellcheck reported problems in scripts/bad.sh"* ]]
+}
+
 @test "verify.sh fails when plugin.json is not valid JSON" {
   echo '{ "name": ' > .claude-plugin/plugin.json
 

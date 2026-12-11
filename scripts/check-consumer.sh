@@ -5,6 +5,7 @@
 set -euo pipefail
 
 USAGE="Usage: check-consumer.sh [<repo folder>]"
+TOOLKIT_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 RESTATED_RULE_PATTERNS=(
   '800'
@@ -80,6 +81,41 @@ template_path() {
   echo "${value%"${value##*[![:space:]]}"}"
 }
 
+strip_html_comments() {
+  awk '
+    {
+      sub(/\r$/, "")
+      kept = ""
+      rest = $0
+      while (rest != "") {
+        if (in_comment) {
+          end = index(rest, "-->")
+          if (end == 0) break
+          rest = substr(rest, end + 3)
+          in_comment = 0
+        } else {
+          start = index(rest, "<!--")
+          if (start == 0) { kept = kept rest; break }
+          kept = kept substr(rest, 1, start - 1)
+          rest = substr(rest, start + 4)
+          in_comment = 1
+        }
+      }
+      sub(/[ \t]+$/, "", kept)
+      print kept
+    }
+  ' "$1"
+}
+
+report_missing_headings() {
+  local stripped=$1 path=$2 headings heading
+  headings=$(strip_html_comments "$TOOLKIT_ROOT/templates/PULL_REQUEST_TEMPLATE.md" | grep_lines -E '^#+ ')
+  while IFS= read -r heading; do
+    [[ -n $heading ]] || continue
+    grep -Fxq -- "$heading" <<< "$stripped" || echo "$path: lacks the heading '$heading'"
+  done <<< "$headings"
+}
+
 report_template() {
   local repo=$1 template
   template=$(template_path "$repo")
@@ -87,6 +123,8 @@ report_template() {
     echo "AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked"
   elif [[ ! -f "$repo/$template" ]]; then
     echo "$template: not found; the template was not checked"
+  else
+    report_missing_headings "$(strip_html_comments "$repo/$template")" "$template"
   fi
 }
 

@@ -16,6 +16,15 @@ write_onboarded_agents_md() {
   cp "$BATS_TEST_DIRNAME/../templates/PULL_REQUEST_TEMPLATE.md" "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
 }
 
+replace_template_line() {
+  local template="$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+  LINE="$1" REPLACEMENT="$2" awk '
+    $0 == ENVIRON["LINE"] { if (ENVIRON["REPLACEMENT"] != "") print ENVIRON["REPLACEMENT"]; next }
+    { print }
+  ' "$template" > "$template.new"
+  mv "$template.new" "$template"
+}
+
 write_onboarded_repo_with_constraints() {
   write_onboarded_agents_md '' '## Constraints' '' 'Read [doc/constraints.md](doc/constraints.md) first.'
   mkdir -p "$REPO/doc"
@@ -343,4 +352,49 @@ write_onboarded_repo_with_constraints() {
   [ "$status" -eq 0 ]
   [ -z "$stderr" ]
   [ "$output" = "docs/pr.md: not found; the template was not checked" ]
+}
+
+@test "check-consumer.sh reports a toolkit heading the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line '### Not covered' ''
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the heading '### Not covered'" ]
+}
+
+@test "check-consumer.sh reports a heading that is only inside a one-line comment" {
+  write_onboarded_agents_md
+  replace_template_line '### Not covered' '<!-- ### Not covered -->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the heading '### Not covered'" ]
+}
+
+@test "check-consumer.sh reports a heading that is only inside a multi-line comment" {
+  write_onboarded_agents_md
+  replace_template_line '### Not covered' $'<!-- kept for later\n### Not covered\n-->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the heading '### Not covered'" ]
+}
+
+@test "check-consumer.sh finds a heading followed by a comment, spaces or CRLF" {
+  write_onboarded_agents_md
+  replace_template_line '### Not covered' $'### Not covered <!-- the repo\'s note -->\r'
+  replace_template_line '## Checklist' $'## Checklist   '
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
 }

@@ -16,10 +16,10 @@ write_onboarded_agents_md() {
   cp "$BATS_TEST_DIRNAME/../templates/PULL_REQUEST_TEMPLATE.md" "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
 }
 
-replace_template_line() {
+replace_template_line_starting_with() {
   local template="$REPO/.github/PULL_REQUEST_TEMPLATE.md"
-  LINE="$1" REPLACEMENT="$2" awk '
-    $0 == ENVIRON["LINE"] { if (ENVIRON["REPLACEMENT"] != "") print ENVIRON["REPLACEMENT"]; next }
+  PREFIX="$1" REPLACEMENT="$2" awk '
+    index($0, ENVIRON["PREFIX"]) == 1 { if (ENVIRON["REPLACEMENT"] != "") print ENVIRON["REPLACEMENT"]; next }
     { print }
   ' "$template" > "$template.new"
   mv "$template.new" "$template"
@@ -356,7 +356,7 @@ write_onboarded_repo_with_constraints() {
 
 @test "check-consumer.sh reports a toolkit heading the template lacks" {
   write_onboarded_agents_md
-  replace_template_line '### Not covered' ''
+  replace_template_line_starting_with '### Not covered' ''
 
   run --separate-stderr "$CHECK" "$REPO"
 
@@ -367,7 +367,7 @@ write_onboarded_repo_with_constraints() {
 
 @test "check-consumer.sh reports a heading that is only inside a one-line comment" {
   write_onboarded_agents_md
-  replace_template_line '### Not covered' '<!-- ### Not covered -->'
+  replace_template_line_starting_with '### Not covered' '<!-- ### Not covered -->'
 
   run --separate-stderr "$CHECK" "$REPO"
 
@@ -378,7 +378,7 @@ write_onboarded_repo_with_constraints() {
 
 @test "check-consumer.sh reports a heading that is only inside a multi-line comment" {
   write_onboarded_agents_md
-  replace_template_line '### Not covered' $'<!-- kept for later\n### Not covered\n-->'
+  replace_template_line_starting_with '### Not covered' $'<!-- kept for later\n### Not covered\n-->'
 
   run --separate-stderr "$CHECK" "$REPO"
 
@@ -389,12 +389,109 @@ write_onboarded_repo_with_constraints() {
 
 @test "check-consumer.sh finds a heading followed by a comment, spaces or CRLF" {
   write_onboarded_agents_md
-  replace_template_line '### Not covered' $'### Not covered <!-- the repo\'s note -->\r'
-  replace_template_line '## Checklist' $'## Checklist   '
+  replace_template_line_starting_with '### Not covered' $'### Not covered <!-- the repo\'s note -->\r'
+  replace_template_line_starting_with '## Checklist' $'## Checklist   '
 
   run --separate-stderr "$CHECK" "$REPO"
 
   [ "$status" -eq 0 ]
   [ -z "$stderr" ]
   [ -z "$output" ]
+}
+
+@test "check-consumer.sh reports each owned field the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with 'Jira:' ''
+  replace_template_line_starting_with 'Spec:' ''
+  replace_template_line_starting_with 'Size:' '<!-- over the guide, accepted in the spec -->'
+  replace_template_line_starting_with '**Environment:**' ''
+  replace_template_line_starting_with '**Preconditions:**' ''
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field 'Jira:'" ]
+  [ "${lines[1]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field 'Spec:'" ]
+  [ "${lines[2]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field 'Size:'" ]
+  [ "${lines[3]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field '**Environment:**'" ]
+  [ "${lines[4]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field '**Preconditions:**'" ]
+  [ "${#lines[@]}" -eq 5 ]
+}
+
+@test "check-consumer.sh finds a field with the repo's own text after the label" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with 'Jira:' 'Jira: none, tooling work'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh reports a field that is not at the start of a line" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with 'Spec:' 'The Spec: none'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field 'Spec:'" ]
+}
+
+@test "check-consumer.sh reports the Size checklist item the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '- [ ] Size counted' '- [ ] Size checked'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the checklist item '- [ ] Size counted and given on the \`Size:\` line above'" ]
+}
+
+@test "check-consumer.sh reports the gate checklist item the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '- [ ] Full gate run locally:' ''
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the checklist item '- [ ] Full gate run locally:'" ]
+}
+
+@test "check-consumer.sh reports the owned phrase the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with 'Size:' 'Size: <!-- N changed lines -->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks 'over the guide, accepted in the spec'" ]
+}
+
+@test "check-consumer.sh reports a field that is only inside a one-line comment" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '**Environment:**' '<!-- **Environment:** -->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field '**Environment:**'" ]
+}
+
+@test "check-consumer.sh reports a checklist item that is only inside a multi-line comment" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '- [ ] Full gate run locally:' $'<!-- kept for later\n- [ ] Full gate run locally: ./gate.sh\n-->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the checklist item '- [ ] Full gate run locally:'" ]
 }

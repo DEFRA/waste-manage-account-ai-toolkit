@@ -344,6 +344,19 @@ write_onboarded_repo_with_constraints() {
   [ "${#lines[@]}" -eq 2 ]
 }
 
+@test "check-consumer.sh says it cannot read the template and still reports the rest" {
+  [ "$(id -u)" -ne 0 ] || skip "root can read a file with no permissions"
+  write_onboarded_agents_md 'Follow the size guide.'
+  chmod 000 "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+  chmod 644 "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+
+  [ "$status" -eq 0 ]
+  [ "$stderr" = "check-consumer.sh: cannot read .github/PULL_REQUEST_TEMPLATE.md" ]
+  [ "$output" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+}
+
 @test "check-consumer.sh finds a template entry padded with spaces and without backticks" {
   printf '# Repo\r\n## Repo profile\r\n\r\n| Entry | Value |\r\n|---|---|\r\n|   Pull request template   |   docs/pr.md   |\r\n' > "$REPO/AGENTS.md"
 

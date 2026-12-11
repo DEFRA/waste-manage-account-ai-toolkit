@@ -162,6 +162,8 @@ report_template() {
     echo "AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked"
   elif [[ ! -f "$repo/$template" ]]; then
     echo "$template: not found; the template was not checked"
+  elif [[ ! -r "$repo/$template" ]]; then
+    echo "check-consumer.sh: cannot read $template" >&2
   else
     stripped=$(strip_html_comments "$repo/$template")
     report_missing_headings "$stripped" "$template"

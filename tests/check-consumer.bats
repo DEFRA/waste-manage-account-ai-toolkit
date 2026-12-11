@@ -10,8 +10,19 @@ setup() {
 }
 
 write_onboarded_agents_md() {
-  printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n|---|---|\n' > "$REPO/AGENTS.md"
+  printf '# Repo\n## Repo profile\n\n| Entry | Value |\n|---|---|\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\n' > "$REPO/AGENTS.md"
   printf '%s\n' "$@" >> "$REPO/AGENTS.md"
+  mkdir -p "$REPO/.github"
+  cp "$BATS_TEST_DIRNAME/../templates/PULL_REQUEST_TEMPLATE.md" "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+}
+
+replace_template_line_starting_with() {
+  local template="$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+  PREFIX="$1" REPLACEMENT="$2" awk '
+    index($0, ENVIRON["PREFIX"]) == 1 { if (ENVIRON["REPLACEMENT"] != "") print ENVIRON["REPLACEMENT"]; next }
+    { print }
+  ' "$template" > "$template.new"
+  mv "$template.new" "$template"
 }
 
 write_onboarded_repo_with_constraints() {
@@ -192,7 +203,9 @@ write_onboarded_repo_with_constraints() {
 }
 
 @test "check-consumer.sh scans the constraints file of an AGENTS.md with CRLF line endings" {
-  printf '# Repo\r\n\r\n## Repo profile\r\n\r\n## Constraints\r\n\r\nRead [doc/constraints.md](doc/constraints.md) first.\r\n' > "$REPO/AGENTS.md"
+  printf '# Repo\r\n\r\n## Repo profile\r\n\r\n| Entry | Value |\r\n|---|---|\r\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\r\n\r\n## Constraints\r\n\r\nRead [doc/constraints.md](doc/constraints.md) first.\r\n' > "$REPO/AGENTS.md"
+  mkdir -p "$REPO/.github"
+  cp "$BATS_TEST_DIRNAME/../templates/PULL_REQUEST_TEMPLATE.md" "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
   mkdir -p "$REPO/doc"
   printf 'Follow the size guide.\n' > "$REPO/doc/constraints.md"
 
@@ -292,4 +305,280 @@ write_onboarded_repo_with_constraints() {
   [ "$status" -eq 0 ]
   [ -z "$stderr" ]
   [ "$output" = "doc/my constraints.md:1: restates a toolkit rule (matches 'size guide')" ]
+}
+
+@test "check-consumer.sh says the template was not checked when the Repo profile has no entry" {
+  printf '# Repo\n## Repo profile\n\n| Entry | Value |\n|---|---|\n\nFollow the size guide.\n' > "$REPO/AGENTS.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+  [ "${lines[1]}" = "AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked" ]
+  [ "${#lines[@]}" -eq 2 ]
+}
+
+@test "check-consumer.sh reads the template entry only inside the Repo profile" {
+  printf '# Repo\n## Repo profile\n\n| Entry | Value |\n|---|---|\n\n## Layout\n\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\n' > "$REPO/AGENTS.md"
+  mkdir -p "$REPO/.github"
+  cp "$BATS_TEST_DIRNAME/../templates/PULL_REQUEST_TEMPLATE.md" "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked" ]
+}
+
+@test "check-consumer.sh says the template was not checked when the named file is missing" {
+  write_onboarded_agents_md 'Follow the size guide.'
+  rm "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+  [ "${lines[1]}" = ".github/PULL_REQUEST_TEMPLATE.md: not found; the template was not checked" ]
+  [ "${#lines[@]}" -eq 2 ]
+}
+
+@test "check-consumer.sh says it cannot read the template and still reports the rest" {
+  [ "$(id -u)" -ne 0 ] || skip "root can read a file with no permissions"
+  write_onboarded_agents_md 'Follow the size guide.'
+  chmod 000 "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+  chmod 644 "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+
+  [ "$status" -eq 0 ]
+  [ "$stderr" = "check-consumer.sh: cannot read .github/PULL_REQUEST_TEMPLATE.md" ]
+  [ "$output" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+}
+
+@test "check-consumer.sh finds a template entry padded with spaces and without backticks" {
+  printf '# Repo\r\n## Repo profile\r\n\r\n| Entry | Value |\r\n|---|---|\r\n|   Pull request template   |   docs/pr.md   |\r\n' > "$REPO/AGENTS.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "docs/pr.md: not found; the template was not checked" ]
+}
+
+@test "check-consumer.sh reports a toolkit heading the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '### Not covered' ''
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the heading '### Not covered'" ]
+}
+
+@test "check-consumer.sh reports a heading that is only inside a one-line comment" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '### Not covered' '<!-- ### Not covered -->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the heading '### Not covered'" ]
+}
+
+@test "check-consumer.sh reports a heading that is only inside a multi-line comment" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '### Not covered' $'<!-- kept for later\n### Not covered\n-->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the heading '### Not covered'" ]
+}
+
+@test "check-consumer.sh finds a heading followed by a comment, spaces or CRLF" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '### Not covered' $'### Not covered <!-- the repo\'s note -->\r'
+  replace_template_line_starting_with '## Checklist' $'## Checklist   '
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh reports each owned field the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with 'Jira:' ''
+  replace_template_line_starting_with 'Spec:' ''
+  replace_template_line_starting_with 'Size:' '<!-- over the guide, accepted in the spec -->'
+  replace_template_line_starting_with '**Environment:**' ''
+  replace_template_line_starting_with '**Preconditions:**' ''
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field 'Jira:'" ]
+  [ "${lines[1]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field 'Spec:'" ]
+  [ "${lines[2]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field 'Size:'" ]
+  [ "${lines[3]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field '**Environment:**'" ]
+  [ "${lines[4]}" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field '**Preconditions:**'" ]
+  [ "${#lines[@]}" -eq 5 ]
+}
+
+@test "check-consumer.sh finds a field with the repo's own text after the label" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with 'Jira:' 'Jira: none, tooling work'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh reports a field that is not at the start of a line" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with 'Spec:' 'The Spec: none'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field 'Spec:'" ]
+}
+
+@test "check-consumer.sh reports the Size checklist item the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '- [ ] Size counted' '- [ ] Size checked'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the checklist item '- [ ] Size counted and given on the \`Size:\` line above'" ]
+}
+
+@test "check-consumer.sh reports the gate checklist item the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '- [ ] Full gate run locally:' ''
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the checklist item '- [ ] Full gate run locally:'" ]
+}
+
+@test "check-consumer.sh reports the owned phrase the template lacks" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with 'Size:' 'Size: <!-- N changed lines -->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks 'over the guide, accepted in the spec'" ]
+}
+
+@test "check-consumer.sh reports a field that is only inside a one-line comment" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '**Environment:**' '<!-- **Environment:** -->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the field '**Environment:**'" ]
+}
+
+@test "check-consumer.sh reports a checklist item that is only inside a multi-line comment" {
+  write_onboarded_agents_md
+  replace_template_line_starting_with '- [ ] Full gate run locally:' $'<!-- kept for later\n- [ ] Full gate run locally: ./gate.sh\n-->'
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".github/PULL_REQUEST_TEMPLATE.md: lacks the checklist item '- [ ] Full gate run locally:'" ]
+}
+
+@test "check-consumer.sh prints nothing for a template customised for the repo" {
+  write_onboarded_agents_md
+  cat > "$REPO/.github/PULL_REQUEST_TEMPLATE.md" <<'TEMPLATE'
+<!-- Title: ABC-1: Short summary. Use the story key, or no prefix for tooling work. -->
+
+## Why
+
+<!-- Say what the service gains from this change. -->
+
+Jira: <!-- the story key, or "none" for tooling work -->
+Spec: <!-- the file in specs/, or "none" -->
+Size: <!-- N changed lines without the lock file; or: over the guide, accepted in the spec: <reason> -->
+**Credentials:** <!-- the vault entry the reviewer needs -->
+
+## What changed
+
+- <!-- One bullet per behaviour of the service -->
+
+## How to test
+
+<!-- What a tester needs to check this change on the service.
+     A tooling PR says "No behaviour change" and why. -->
+
+**Environment:** <!-- npm run dev with the local stack up -->
+**Preconditions:** <!-- a seeded account in the local database -->
+
+### Steps
+
+1. <!-- Sign in. Expected: the dashboard -->
+2. <!-- Negative case: an expired session. Expected: the sign-in page -->
+
+### Automated tests
+
+- <!-- The unit and journey tests for this change -->
+
+### Not covered
+
+- <!-- What only the test environment can show -->
+
+### Rollback
+
+- <!-- How to undo the release -->
+
+## Checklist
+
+- [ ] Size counted and given on the `Size:` line above
+- [ ] Full gate run locally: npm test, then npm run lint
+- [ ] Unit and journey tests cover the change
+- [ ] No personal data or secrets in code, logs or fixtures
+- [ ] README and spec match the new behaviour
+- [ ] Every new package pinned, with the reason in the description
+- [ ] Accessibility checked on every changed page
+- [ ] Feature flag named in the description
+TEMPLATE
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh prints nothing for a copy of this repo" {
+  COPY="$BATS_TEST_TMPDIR/toolkit"
+  mkdir -p "$COPY"
+  cp -R "$BATS_TEST_DIRNAME/../." "$COPY"
+
+  run --separate-stderr "$CHECK" "$COPY"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
 }

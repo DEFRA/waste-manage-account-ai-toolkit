@@ -5,6 +5,7 @@
 set -euo pipefail
 
 USAGE="Usage: check-consumer.sh [<repo folder>]"
+TOOLKIT_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 RESTATED_RULE_PATTERNS=(
   '800'
@@ -12,6 +13,24 @@ RESTATED_RULE_PATTERNS=(
   'work breakdown'
   'split by'
   'stays one spec'
+)
+
+OWNED_FIELDS=(
+  'Jira:'
+  'Spec:'
+  'Size:'
+  '**Environment:**'
+  '**Preconditions:**'
+)
+
+# shellcheck disable=SC2016 # the backticks are Markdown, not a command substitution
+OWNED_CHECKLIST_ITEMS=(
+  '- [ ] Size counted and given on the `Size:` line above'
+  '- [ ] Full gate run locally:'
+)
+
+OWNED_PHRASES=(
+  'over the guide, accepted in the spec'
 )
 
 usage_error() {
@@ -68,6 +87,90 @@ constraints_path() {
   echo "${target%%#*}"
 }
 
+template_path() {
+  local repo=$1 value
+  value=$(awk '
+    /^## / { in_profile = ($0 ~ /^## Repo profile[ \t\r]*$/); next }
+    in_profile && /^\|[ \t]*Pull request template[ \t]*\|/ { split($0, cells, "|"); print cells[3]; exit }
+  ' "$repo/AGENTS.md")
+  value=${value//$'\r'/}
+  value=${value//\`/}
+  value=${value#"${value%%[![:space:]]*}"}
+  echo "${value%"${value##*[![:space:]]}"}"
+}
+
+strip_html_comments() {
+  awk '
+    {
+      sub(/\r$/, "")
+      kept = ""
+      rest = $0
+      while (rest != "") {
+        if (in_comment) {
+          end = index(rest, "-->")
+          if (end == 0) break
+          rest = substr(rest, end + 3)
+          in_comment = 0
+        } else {
+          start = index(rest, "<!--")
+          if (start == 0) { kept = kept rest; break }
+          kept = kept substr(rest, 1, start - 1)
+          rest = substr(rest, start + 4)
+          in_comment = 1
+        }
+      }
+      sub(/[ \t]+$/, "", kept)
+      print kept
+    }
+  ' "$1"
+}
+
+report_missing_headings() {
+  local stripped=$1 path=$2 headings heading
+  headings=$(strip_html_comments "$TOOLKIT_ROOT/templates/PULL_REQUEST_TEMPLATE.md" | grep_lines -E '^#+ ')
+  while IFS= read -r heading; do
+    [[ -n $heading ]] || continue
+    grep -Fxq -- "$heading" <<< "$stripped" || echo "$path: lacks the heading '$heading'"
+  done <<< "$headings"
+}
+
+has_line_starting_with() {
+  local prefix=$1 text=$2 line
+  while IFS= read -r line; do
+    [[ $line == "$prefix"* ]] && return 0
+  done <<< "$text"
+  return 1
+}
+
+report_missing_owned_parts() {
+  local file=$1 stripped=$2 path=$3 field item phrase
+  for field in "${OWNED_FIELDS[@]}"; do
+    has_line_starting_with "$field" "$stripped" || echo "$path: lacks the field '$field'"
+  done
+  for item in "${OWNED_CHECKLIST_ITEMS[@]}"; do
+    has_line_starting_with "$item" "$stripped" || echo "$path: lacks the checklist item '$item'"
+  done
+  for phrase in "${OWNED_PHRASES[@]}"; do
+    grep -Fq -- "$phrase" "$file" || echo "$path: lacks '$phrase'"
+  done
+}
+
+report_template() {
+  local repo=$1 template stripped
+  template=$(template_path "$repo")
+  if [[ -z $template ]]; then
+    echo "AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked"
+  elif [[ ! -f "$repo/$template" ]]; then
+    echo "$template: not found; the template was not checked"
+  elif [[ ! -r "$repo/$template" ]]; then
+    echo "check-consumer.sh: cannot read $template" >&2
+  else
+    stripped=$(strip_html_comments "$repo/$template")
+    report_missing_headings "$stripped" "$template"
+    report_missing_owned_parts "$repo/$template" "$stripped" "$template"
+  fi
+}
+
 is_onboarded() {
   local repo=$1
   [[ -f "$repo/AGENTS.md" ]] && grep -q '^## Repo profile[[:space:]]*$' "$repo/AGENTS.md"
@@ -90,3 +193,5 @@ constraints=$(constraints_path "$repo")
 if [[ -n $constraints && -f "$repo/$constraints" ]]; then
   report_restated_rules "$repo" "$constraints"
 fi
+
+report_template "$repo"

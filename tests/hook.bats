@@ -76,3 +76,38 @@ setup() {
   [[ $context != *"restates a toolkit rule"* ]]
   [[ $context != *": lacks "* ]]
 }
+
+@test "session-start.sh omits the Toolkit drift check paragraph when the drift script is missing" {
+  STUB_TOOLKIT="$BATS_TEST_TMPDIR/toolkit"
+  mkdir -p "$STUB_TOOLKIT"
+  cp "$TOOLKIT/shared-instructions.md" "$STUB_TOOLKIT/shared-instructions.md"
+  export CLAUDE_PLUGIN_ROOT="$STUB_TOOLKIT"
+  printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n\nFollow the size guide.\n' > "$PROJECT/AGENTS.md"
+
+  run "$HOOK"
+
+  [ "$status" -eq 0 ]
+  jq -e . <<< "$output" > /dev/null
+  context="$(jq -r '.hookSpecificOutput.additionalContext' <<< "$output")"
+  [[ $context == *"# Manage Account AI toolkit: shared instructions"* ]]
+  [[ $context != *"Toolkit drift check"* ]]
+}
+
+@test "session-start.sh omits the Toolkit drift check paragraph when the drift script exits non-zero" {
+  STUB_TOOLKIT="$BATS_TEST_TMPDIR/toolkit"
+  mkdir -p "$STUB_TOOLKIT/scripts"
+  cp "$TOOLKIT/shared-instructions.md" "$STUB_TOOLKIT/shared-instructions.md"
+  printf '#!/usr/bin/env bash\necho "AGENTS.md:7: restates a toolkit rule (matches '"'"'size guide'"'"')"\nexit 1\n' > "$STUB_TOOLKIT/scripts/check-consumer.sh"
+  chmod +x "$STUB_TOOLKIT/scripts/check-consumer.sh"
+  export CLAUDE_PLUGIN_ROOT="$STUB_TOOLKIT"
+  printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n' > "$PROJECT/AGENTS.md"
+
+  run "$HOOK"
+
+  [ "$status" -eq 0 ]
+  jq -e . <<< "$output" > /dev/null
+  context="$(jq -r '.hookSpecificOutput.additionalContext' <<< "$output")"
+  [[ $context == *"# Manage Account AI toolkit: shared instructions"* ]]
+  [[ $context != *"Toolkit drift check"* ]]
+  [[ $context != *"restates a toolkit rule"* ]]
+}

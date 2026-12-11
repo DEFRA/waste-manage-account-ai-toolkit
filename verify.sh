@@ -105,13 +105,15 @@ check_skill_front_matter() {
   done
 }
 
-check_skills_are_generic() {
-  [[ -d skills ]] || return 0
-  local token
-  for token in "${FORBIDDEN_TOKENS[@]}"; do
-    if grep -rnF -- "$token" skills/; then
-      fail "skills/ contains the repo-specific token '$token'"
-    fi
+check_skills_and_scripts_are_generic() {
+  local folder token
+  for folder in skills scripts; do
+    [[ -d $folder ]] || continue
+    for token in "${FORBIDDEN_TOKENS[@]}"; do
+      if grep -rnF -- "$token" "$folder/"; then
+        fail "$folder/ contains the repo-specific token '$token'"
+      fi
+    done
   done
 }
 
@@ -149,7 +151,7 @@ require_tool jq
 check_shell_scripts
 check_manifests
 check_skill_front_matter
-check_skills_are_generic
+check_skills_and_scripts_are_generic
 check_shared_rules_are_stack_free
 check_slicing_rules
 

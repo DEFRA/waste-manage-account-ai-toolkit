@@ -10,8 +10,10 @@ setup() {
 }
 
 write_onboarded_agents_md() {
-  printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n|---|---|\n' > "$REPO/AGENTS.md"
+  printf '# Repo\n## Repo profile\n\n| Entry | Value |\n|---|---|\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\n' > "$REPO/AGENTS.md"
   printf '%s\n' "$@" >> "$REPO/AGENTS.md"
+  mkdir -p "$REPO/.github"
+  cp "$BATS_TEST_DIRNAME/../templates/PULL_REQUEST_TEMPLATE.md" "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
 }
 
 write_onboarded_repo_with_constraints() {
@@ -192,7 +194,9 @@ write_onboarded_repo_with_constraints() {
 }
 
 @test "check-consumer.sh scans the constraints file of an AGENTS.md with CRLF line endings" {
-  printf '# Repo\r\n\r\n## Repo profile\r\n\r\n## Constraints\r\n\r\nRead [doc/constraints.md](doc/constraints.md) first.\r\n' > "$REPO/AGENTS.md"
+  printf '# Repo\r\n\r\n## Repo profile\r\n\r\n| Entry | Value |\r\n|---|---|\r\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\r\n\r\n## Constraints\r\n\r\nRead [doc/constraints.md](doc/constraints.md) first.\r\n' > "$REPO/AGENTS.md"
+  mkdir -p "$REPO/.github"
+  cp "$BATS_TEST_DIRNAME/../templates/PULL_REQUEST_TEMPLATE.md" "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
   mkdir -p "$REPO/doc"
   printf 'Follow the size guide.\n' > "$REPO/doc/constraints.md"
 

@@ -131,3 +131,20 @@ setup() {
   [[ $context == *"AGENTS.md:28: restates a toolkit rule (matches 'size guide')
 and 5 more: run scripts/check-consumer.sh in the toolkit folder to see them all" ]]
 }
+
+@test "session-start.sh adds no more line with exactly 20 drift check findings" {
+  {
+    printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n|---|---|\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\n\n'
+    for i in $(seq 1 20); do printf 'Size guide line %s.\n' "$i"; done
+  } > "$PROJECT/AGENTS.md"
+  mkdir -p "$PROJECT/.github"
+  cp "$TOOLKIT/templates/PULL_REQUEST_TEMPLATE.md" "$PROJECT/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run "$HOOK"
+
+  [ "$status" -eq 0 ]
+  jq -e . <<< "$output" > /dev/null
+  context="$(jq -r '.hookSpecificOutput.additionalContext' <<< "$output")"
+  [[ $context == *"AGENTS.md:28: restates a toolkit rule (matches 'size guide')" ]]
+  [[ $context != *"more: run scripts/check-consumer.sh"* ]]
+}

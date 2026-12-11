@@ -68,6 +68,28 @@ constraints_path() {
   echo "${target%%#*}"
 }
 
+template_path() {
+  local repo=$1 value
+  value=$(awk '
+    /^## / { in_profile = ($0 ~ /^## Repo profile[ \t\r]*$/); next }
+    in_profile && /^\|[ \t]*Pull request template[ \t]*\|/ { split($0, cells, "|"); print cells[3]; exit }
+  ' "$repo/AGENTS.md")
+  value=${value//$'\r'/}
+  value=${value//\`/}
+  value=${value#"${value%%[![:space:]]*}"}
+  echo "${value%"${value##*[![:space:]]}"}"
+}
+
+report_template() {
+  local repo=$1 template
+  template=$(template_path "$repo")
+  if [[ -z $template ]]; then
+    echo "AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked"
+  elif [[ ! -f "$repo/$template" ]]; then
+    echo "$template: not found; the template was not checked"
+  fi
+}
+
 is_onboarded() {
   local repo=$1
   [[ -f "$repo/AGENTS.md" ]] && grep -q '^## Repo profile[[:space:]]*$' "$repo/AGENTS.md"
@@ -90,3 +112,5 @@ constraints=$(constraints_path "$repo")
 if [[ -n $constraints && -f "$repo/$constraints" ]]; then
   report_restated_rules "$repo" "$constraints"
 fi
+
+report_template "$repo"

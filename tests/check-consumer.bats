@@ -297,3 +297,50 @@ write_onboarded_repo_with_constraints() {
   [ -z "$stderr" ]
   [ "$output" = "doc/my constraints.md:1: restates a toolkit rule (matches 'size guide')" ]
 }
+
+@test "check-consumer.sh says the template was not checked when the Repo profile has no entry" {
+  printf '# Repo\n## Repo profile\n\n| Entry | Value |\n|---|---|\n\nFollow the size guide.\n' > "$REPO/AGENTS.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+  [ "${lines[1]}" = "AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked" ]
+  [ "${#lines[@]}" -eq 2 ]
+}
+
+@test "check-consumer.sh reads the template entry only inside the Repo profile" {
+  printf '# Repo\n## Repo profile\n\n| Entry | Value |\n|---|---|\n\n## Layout\n\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\n' > "$REPO/AGENTS.md"
+  mkdir -p "$REPO/.github"
+  cp "$BATS_TEST_DIRNAME/../templates/PULL_REQUEST_TEMPLATE.md" "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "AGENTS.md: Repo profile has no 'Pull request template' entry; the template was not checked" ]
+}
+
+@test "check-consumer.sh says the template was not checked when the named file is missing" {
+  write_onboarded_agents_md 'Follow the size guide.'
+  rm "$REPO/.github/PULL_REQUEST_TEMPLATE.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = "AGENTS.md:7: restates a toolkit rule (matches 'size guide')" ]
+  [ "${lines[1]}" = ".github/PULL_REQUEST_TEMPLATE.md: not found; the template was not checked" ]
+  [ "${#lines[@]}" -eq 2 ]
+}
+
+@test "check-consumer.sh finds a template entry padded with spaces and without backticks" {
+  printf '# Repo\r\n## Repo profile\r\n\r\n| Entry | Value |\r\n|---|---|\r\n|   Pull request template   |   docs/pr.md   |\r\n' > "$REPO/AGENTS.md"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = "docs/pr.md: not found; the template was not checked" ]
+}

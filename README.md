@@ -78,6 +78,24 @@ A change to a skill or rule is a reviewed pull request to this repo. Releases ar
 change can be reverted in one place. A merged change reaches every consuming repo with no pull
 request there.
 
+## Drift check
+
+`scripts/check-consumer.sh` reports where a consuming repo's `AGENTS.md` or constraints file
+restates a rule the toolkit owns, and which parts of the toolkit's pull request template the
+repo's template lacks. It reports only; it edits nothing and blocks nothing.
+
+- **Claude Code:** the session-start hook runs the check and adds its findings to the session
+  context as a warning, in an onboarded repo only: one whose `AGENTS.md` has a Repo profile.
+- **By hand, also in Codex:** from the toolkit folder, run:
+
+  ```bash
+  scripts/check-consumer.sh <repo folder>
+  ```
+
+There is no marker that silences a line. A false hit is fixed in the toolkit, by narrowing or
+removing the pattern in `RESTATED_RULE_PATTERNS`, in a pull request that adds the line as a
+negative test case.
+
 ## Test a change to the toolkit
 
 This repo's `.claude/settings.json` installs the plugin like any consuming repo, and the

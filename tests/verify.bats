@@ -172,6 +172,20 @@ remove_text() {
   done
 }
 
+@test "verify.sh fails naming each file that does not call the drift check" {
+  local file
+  for file in hooks/session-start.sh skills/pr-preflight/SKILL.md; do
+    cp "$file" "$BATS_TEST_TMPDIR/saved"
+    remove_text "$file" 'scripts/check-consumer.sh'
+
+    run ./verify.sh
+
+    [ "$status" -eq 1 ]
+    [[ $output == *"FAIL: $file lacks 'scripts/check-consumer.sh'"* ]] || false
+    cp "$BATS_TEST_TMPDIR/saved" "$file"
+  done
+}
+
 @test "verify.sh fails when quality-assurance.md lacks the one level per rule bullet" {
   remove_text rules/shared/quality-assurance.md '**One level per rule.**'
 

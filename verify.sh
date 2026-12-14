@@ -54,6 +54,11 @@ SIZE_MARKER_FILES=(
   'rules/shared/git-workflow.md'
 )
 
+DRIFT_CHECK_CALLERS=(
+  'hooks/session-start.sh'
+  'skills/pr-preflight/SKILL.md'
+)
+
 fail() {
   echo "FAIL: $*" >&2
   exit 1
@@ -145,6 +150,13 @@ check_slicing_rules() {
     || fail "rules/shared/quality-assurance.md lacks '**One level per rule.**'"
 }
 
+check_drift_check_is_called() {
+  local file
+  for file in "${DRIFT_CHECK_CALLERS[@]}"; do
+    grep -qF -- 'scripts/check-consumer.sh' "$file" || fail "$file lacks 'scripts/check-consumer.sh'"
+  done
+}
+
 require_tool shellcheck
 require_tool jq
 
@@ -154,5 +166,6 @@ check_skill_front_matter
 check_skills_and_scripts_are_generic
 check_shared_rules_are_stack_free
 check_slicing_rules
+check_drift_check_is_called
 
 echo PASS

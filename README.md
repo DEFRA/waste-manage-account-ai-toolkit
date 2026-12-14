@@ -86,6 +86,7 @@ repo's template lacks. It reports only; it edits nothing and blocks nothing.
 
 - **Claude Code:** the session-start hook runs the check and adds its findings to the session
   context as a warning, in an onboarded repo only: one whose `AGENTS.md` has a Repo profile.
+- **Both tools:** the `pr-preflight` skill runs the check and lists its findings in its report.
 - **By hand, also in Codex:** from the toolkit folder, run:
 
   ```bash

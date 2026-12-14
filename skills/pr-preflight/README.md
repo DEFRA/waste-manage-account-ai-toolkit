@@ -47,12 +47,16 @@ The agent-facing procedure is in [SKILL.md](SKILL.md); this file is for develope
    coverage has not dropped. A fix that fails the gate is reverted and reported.
 5. It commits the fixes with the `commit` skill, noting they were caught in self-review, and
    pushes to the PR's branch.
+6. It runs `scripts/check-consumer.sh` on the repo and reports what it prints in a
+   `Toolkit drift` section. A drift finding is about the repo, not the PR: it is never blocking
+   and never fixed.
 
 ## What you get
 
 A report in chat: the PR summary with size and coverage lines, the acceptance criteria table,
-findings tagged `[FIXED]` or `[NEEDS MANUAL FIX]`, suggested new stories, a verdict and the
-"Human review focus" to paste into the PR description.
+findings tagged `[FIXED]` or `[NEEDS MANUAL FIX]`, suggested new stories, a `Toolkit drift`
+section (left out when the drift check finds nothing), a verdict and the "Human review focus" to
+paste into the PR description.
 
 ## Afterwards
 

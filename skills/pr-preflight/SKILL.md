@@ -139,6 +139,13 @@ When the table or one of these entries is absent, stop and report
    skimmed and did not review, with reasons. Name two or three places where the
    reviewer's judgement is needed (design, spec fit, data or contract risk),
    giving priority to anything you skimmed or could not verify.
+9. **Run the toolkit drift check.** Run
+   `"$TOOLKIT_ROOT/scripts/check-consumer.sh" <repo folder>`, with the repo's folder as its one
+   argument, and copy each line it prints, unchanged, into the `Toolkit drift` section of the
+   report. A drift finding is about the repo, not the pull request: it is never blocking, never
+   fixed by this skill, never a suggested story and never changes the verdict, also when the pull
+   request touches the file the finding names. When the script is missing or exits non-zero,
+   write `not checked: <reason>` in the section and carry on with the preflight.
 
 ### 2. Fix what is safely fixable
 

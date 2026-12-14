@@ -229,7 +229,7 @@ Human review focus: <two or three places where the reviewer's judgement is neede
 Omit the "Acceptance criteria" section for Dependabot, docs-only and tiny PRs,
 and say so in the `Spec:` line. If some findings were fixed and others weren't,
 report both plainly — never imply everything is resolved when it isn't.
-Omit the "Toolkit drift" section when the drift check prints nothing.
+Omit the "Toolkit drift" section when the drift check exits 0 and prints nothing.
 
 ## Anti-patterns
 

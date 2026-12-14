@@ -214,6 +214,9 @@ Lenses: <applied>  (scoped out: <lens — reason>)
    <Why it's valuable, where the issue lives.>
    Impact if not addressed: <concrete consequence — risk, cost, or missed benefit.>
 
+### Toolkit drift (this repo, not this PR)
+1. <finding line, as the script printed it>
+
 ### Verdict
 <one of:>
 - "Ready to request review — no blocking findings."
@@ -226,6 +229,7 @@ Human review focus: <two or three places where the reviewer's judgement is neede
 Omit the "Acceptance criteria" section for Dependabot, docs-only and tiny PRs,
 and say so in the `Spec:` line. If some findings were fixed and others weren't,
 report both plainly — never imply everything is resolved when it isn't.
+Omit the "Toolkit drift" section when the drift check prints nothing.
 
 ## Anti-patterns
 
@@ -238,6 +242,7 @@ report both plainly — never imply everything is resolved when it isn't.
   having reproduced it.
 - Touching an artefact matched by `Frozen artefacts` or a delivered spec to
   clear a finding.
+- Fixing a toolkit drift finding, or counting it as blocking.
 - Amending, rebasing, or force-pushing; skipping hooks; pushing anywhere but
   the PR's own head branch.
 - Claiming a finding is fixed without the full gate passing on the change.

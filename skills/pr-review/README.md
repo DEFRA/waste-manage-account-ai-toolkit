@@ -43,7 +43,8 @@ your own pull request before asking for review, use [pr-preflight](../pr-preflig
    records the lenses it skipped and why.
 4. It maps each acceptance criterion to its evidence in the PR and classifies every finding as
    blocking (in spec), non-blocking (in spec) or out of scope. Out-of-scope ideas become
-   suggested Jira stories, never requests on the PR.
+   suggested Jira stories, never requests on the PR. A redundant test finding is non-blocking
+   and names the test that already covers the same faults.
 5. It states which files it read in full, skimmed or did not review, and ends with where your
    judgement is needed.
 

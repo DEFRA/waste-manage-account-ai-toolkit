@@ -59,9 +59,9 @@ wording under a label may be improved later without a spec.
 three are added after it:
 
 - **One level per rule.** A rule's full set of cases lives at one level, the fastest that can
-  prove it. Each level above holds one case that succeeds and one that is refused for each
-  endpoint or screen, not for each rule. The slowest level holds only what needs the real
-  dependency. An endpoint or screen that cannot refuse has the first case only.
+  prove it. Each level above holds one case that succeeds and one that is refused for each entry
+  point (endpoint, screen, command or handler), not for each rule. The slowest level holds only
+  what needs the real dependency. An entry point that cannot refuse has the first case only.
 - **Test a shared rule once.** A rule that several callers use has its full set of cases in one
   place. Each caller has one case that shows it uses the rule.
 - **One table, not many tests.** Cases that differ only in input and expected result are rows of
@@ -87,9 +87,11 @@ build pass" also stands.
 ### Skills that write and review tests
 
 - `skills/spec-clarify/SKILL.md`, phase 7, "One test level per rule": "one case at the level
-  above that proves the wiring" becomes the two cases for each endpoint or screen that the slice
-  adds or changes. The Verified by text in the phase 8 format block says the same. The worked
-  example in its README already follows this and does not change.
+  above that proves the wiring" becomes the two cases for each entry point that the slice adds or
+  changes. A case that an earlier slice already has counts and is not written again. The Verified
+  by text in the phase 8 format block says the same. The worked example in its README already
+  follows this and does not change: slice 2 has the case that succeeds and slice 3 adds the
+  refused one.
 - `skills/pr-review/SKILL.md`:
   - The `testing` lens also checks for redundant tests among those the pull request adds or edits.
   - Step 7 says a redundant test is always non-blocking, although it breaks a repo standard. The
@@ -108,15 +110,17 @@ applies to work built by hand as well as by ralph:
 - **A slice does not refactor earlier code.** Moving, renaming or restructuring code or test
   helpers that were there before the slice, with no change in behaviour, is separate work.
   Calling that code, adding to it, or changing it for the slice's own behaviour is not a
-  refactor. When a build or a review finds duplication with earlier code, record it as separate
-  work and leave the code as it is; a second copy is allowed by the rule of three. When the slice
-  cannot meet a criterion or pass a check without the refactor, stop and report.
+  refactor. When a build or a review finds duplication with earlier code, leave the code as it is
+  and list the refactor as separate work at the end of "What changed" in the pull request
+  description; it needs no Jira story. A second copy is allowed by the rule of three. When the
+  slice cannot meet a criterion or pass a check without the refactor, stop and report.
 
 Under "Ralph loop", in the same file:
 
 - The stop-and-report line adds that case.
-- One new line says that separate work goes in the loop's `PROGRESS.md`, under the heading
-  "Separate work", and never becomes a plan item.
+- One new line says that the loop notes separate work in its `PROGRESS.md`, under the heading
+  "Separate work", and never makes it a plan item. Git ignores that file, so it is a working
+  note: the pull request description is the record.
 
 `skills/slice-deliver/SKILL.md` and its README:
 
@@ -126,7 +130,8 @@ Under "Ralph loop", in the same file:
   and renumber the slices after it; abandon the slice in flight with `slice.sh reset`; rename or
   remove its branch; then deliver the refactor slice. The reset is needed because `slice.sh`
   finds a slice's state and branch by its number. The developer does these steps, not the skill.
-- The "Notes" line of the delivered report lists what is under "Separate work" in `PROGRESS.md`.
+- Stage 5 lists what is under "Separate work" in `PROGRESS.md` at the end of "What changed" in the
+  pull request description, and the "Notes" line of the delivered report lists it too.
 
 `skills/spec-clarify/SKILL.md`, phase 7, "A refactor is its own slice", gains: test helpers
 count. When the new tests need helpers that now sit inside another test file, moving them is the
@@ -187,7 +192,8 @@ Each slice:
 - The size guide's figure, and any limit on the number of tests or on test lines per production
   line.
 - Ralph's own prompts, which are not in the toolkit.
-- `scripts/slice.sh`: no new stage, and no support for renumbering a slice in flight.
+- `skills/slice-deliver/scripts/slice.sh`: no new stage, and no support for renumbering a slice
+  in flight.
 - Stack rules. What a table-driven test or a replaceable member looks like in one language can be
   added there later if the shared wording proves unclear.
 
@@ -197,15 +203,16 @@ Each slice:
 |---|---|
 | Where the change goes | The toolkit, not one consuming repo, because other repos have the same problem. Author, 15 December 2026. |
 | Team feedback | The author shared the findings with the team on Slack and reported that the team agrees with the proposal. Author, 16 December 2026. |
-| Cases at the level above | One that succeeds and one that is refused, for each endpoint or screen. One case alone was declined because nothing at that level would show a refusal, and one case per kind of refusal because it saves little. Author, 16 December 2026. |
-| Refactors of earlier code | Reported as separate work. When the slice cannot be finished without one, the build stops and the author adds a refactor slice before it. Allowing small refactors was declined, as was never stopping for one. Author, 16 December 2026. |
+| Cases at the level above | One that succeeds and one that is refused, for each entry point. One case alone was declined because nothing at that level would show a refusal, and one case per kind of refusal because it saves little. Author, 16 December 2026. |
+| Refactors of earlier code | Listed as separate work in the pull request description, with no Jira story. When the slice cannot be finished without one, the build stops and the author adds a refactor slice before it. Allowing small refactors was declined, as was never stopping for one. Author, 16 December 2026. |
 | Level of a redundant test finding | Non-blocking in `pr-review` and `pr-preflight`. The author of the pull request decides, and no one has to remove a test to get an approval. Author, 16 December 2026. |
 | Existing tests | The rules apply to new and changed tests only. Author, 16 December 2026. |
 | Slices | Two: the testing rules, then refactors. Author, 16 December 2026. |
 | Priority | P2. Author, 16 December 2026. |
 | Details of the rules | Five points proposed by the skill and confirmed by the author, 16 December 2026: a test matched by `Frozen artefacts` is never redundant; a redundant test finding names the test that covers it; a second copy of earlier code is allowed, so that duplication alone does not stop a build; the refactor rule applies to work built by hand too; and new business rules are kept apart from data access. |
 | Gate check | `verify.sh` pins the new labels and markers and the absence of the replaced wording, as spec 0006 did for slicing. Proposed by the skill and confirmed by the author, 16 December 2026. |
-| Earlier specs | `specs/0006-slice-by-behaviour.md` decided "One level per rule" with one case at the level above for each rule. This spec replaces that count with two cases for each endpoint or screen, in `quality-assurance.md` and in Verified by. The rest of that decision stands: one level holds a rule's full cases, and Verified by records it. Its decision that a refactor is its own slice also stands and now covers test helpers and refactors found during a build. Spec 0006 is not edited. |
+| Review of the spec | Three points from the review of pull request DEFRA/waste-manage-account-ai-toolkit#23, 16 December 2026. The two cases are counted for each entry point, not only an endpoint or screen, so that the rule also fits commands, handlers and scripts. A case that an earlier slice already has counts, so a slice that only adds rules to an entry point adds the refused case alone. Separate work is listed in the pull request description, so that work built by hand has a place for it too; it needs no Jira story. Author, 16 December 2026. |
+| Earlier specs | `specs/0006-slice-by-behaviour.md` decided "One level per rule" with one case at the level above for each rule. This spec replaces that count with two cases for each entry point, in `quality-assurance.md` and in Verified by. The rest of that decision stands: one level holds a rule's full cases, and Verified by records it. Its decision that a refactor is its own slice also stands and now covers test helpers and refactors found during a build. Spec 0006 is not edited. |
 | Type and risk | Improvement, medium. Proposed by the skill and confirmed by the author, 16 December 2026. |
 
 ## Open Questions
@@ -234,8 +241,8 @@ Medium, because the rules reach every consuming repo as soon as they merge.
 - **More stops.** A needed refactor that the spec missed stops a build, and the partial build is
   set aside. `spec-clarify` now looks for test helpers too, and a second copy is allowed, so this
   should be rare.
-- **Copies stay longer.** Duplication is recorded as separate work, and someone has to pick it
-  up. The delivered report lists it so that it is not lost.
+- **Copies stay longer.** Duplication is listed as separate work, and someone has to pick it up.
+  The pull request description and the delivered report list it so that it is not lost.
 - **Pinned text.** Rewording a label means changing `verify.sh` in the same pull request.
 
 ## Notes
@@ -249,7 +256,8 @@ Medium, because the rules reach every consuming repo as soon as they merge.
   - Slice 1: run `spec-clarify` on an invented endpoint with three refusal rules. Verified by names
     one level for the full cases, and one success and one refusal at the level above.
   - Slice 2: deliver a slice whose new tests resemble helpers in an existing test file. The
-    helpers stay where they are and the report's Notes line lists the duplication.
+    helpers stay where they are, and the pull request description and the report's Notes line
+    list the duplication.
   - Both: repeat one check in Codex after `bash install.sh --dir .`.
 - After about ten pull requests built with these rules, compare their size and their test lines
   per production line with the figures in Problem/Opportunity. This is to learn from, not a target.

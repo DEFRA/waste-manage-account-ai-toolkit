@@ -59,6 +59,20 @@ DRIFT_CHECK_CALLERS=(
   'skills/pr-preflight/SKILL.md'
 )
 
+LEAN_CHANGE_REQUIRED=(
+  'rules/shared/quality-assurance.md|**Test a shared rule once.**'
+  'rules/shared/quality-assurance.md|**One table, not many tests.**'
+  'rules/shared/quality-assurance.md|**No redundant tests.**'
+  'rules/shared/common-coding.md|**Rules apart from data access.**'
+  'skills/pr-review/SKILL.md|redundant test'
+  'skills/pr-preflight/SKILL.md|redundant test'
+)
+
+LEAN_CHANGE_REPLACED=(
+  'rules/shared/quality-assurance.md|the level above holds one case'
+  'skills/spec-clarify/SKILL.md|one case at the level above'
+)
+
 fail() {
   echo "FAIL: $*" >&2
   exit 1
@@ -150,6 +164,22 @@ check_slicing_rules() {
     || fail "rules/shared/quality-assurance.md lacks '**One level per rule.**'"
 }
 
+check_lean_change_rules() {
+  local entry file text
+  for entry in "${LEAN_CHANGE_REQUIRED[@]}"; do
+    file="${entry%%|*}"
+    text="${entry#*|}"
+    grep -qF -- "$text" "$file" || fail "$file lacks '$text'"
+  done
+  for entry in "${LEAN_CHANGE_REPLACED[@]}"; do
+    file="${entry%%|*}"
+    text="${entry#*|}"
+    if grep -qF -- "$text" "$file"; then
+      fail "$file holds the replaced text '$text'"
+    fi
+  done
+}
+
 check_drift_check_is_called() {
   local file
   for file in "${DRIFT_CHECK_CALLERS[@]}"; do
@@ -170,6 +200,7 @@ check_skill_front_matter
 check_skills_and_scripts_are_generic
 check_shared_rules_are_stack_free
 check_slicing_rules
+check_lean_change_rules
 check_drift_check_is_called
 
 echo PASS

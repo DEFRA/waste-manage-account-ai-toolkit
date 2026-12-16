@@ -39,20 +39,24 @@ The agent-facing procedure is in [SKILL.md](SKILL.md); this file is for develope
    accepted in the spec.
 2. It reviews with the pr-review lenses, maps the acceptance criteria to evidence and classifies
    every finding.
-3. It fixes a blocking finding only when the finding is confirmed, the fix is mechanical, in
+3. It runs `scripts/check-consumer.sh` on the repo and reports what it prints in a
+   `Toolkit drift` section. A drift finding is about the repo, not the PR: it is never blocking
+   and never fixed.
+4. It fixes a blocking finding only when the finding is confirmed, the fix is mechanical, in
    spec, and needs no judgement call you have not already made. Frozen things (the
    `Frozen artefacts` of the Repo profile, delivered specs) and anything needing a decision
    are reported instead.
-4. It runs the full gate, the `Gate commands` of the Repo profile in order, and checks
+5. It runs the full gate, the `Gate commands` of the Repo profile in order, and checks
    coverage has not dropped. A fix that fails the gate is reverted and reported.
-5. It commits the fixes with the `commit` skill, noting they were caught in self-review, and
+6. It commits the fixes with the `commit` skill, noting they were caught in self-review, and
    pushes to the PR's branch.
 
 ## What you get
 
 A report in chat: the PR summary with size and coverage lines, the acceptance criteria table,
-findings tagged `[FIXED]` or `[NEEDS MANUAL FIX]`, suggested new stories, a verdict and the
-"Human review focus" to paste into the PR description.
+findings tagged `[FIXED]` or `[NEEDS MANUAL FIX]`, suggested new stories, a `Toolkit drift`
+section (left out when the drift check finds nothing), a verdict and the "Human review focus" to
+paste into the PR description.
 
 ## Afterwards
 

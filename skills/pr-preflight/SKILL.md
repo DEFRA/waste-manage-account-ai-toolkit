@@ -139,6 +139,13 @@ When the table or one of these entries is absent, stop and report
    skimmed and did not review, with reasons. Name two or three places where the
    reviewer's judgement is needed (design, spec fit, data or contract risk),
    giving priority to anything you skimmed or could not verify.
+9. **Run the toolkit drift check.** Run
+   `"$TOOLKIT_ROOT/scripts/check-consumer.sh" <repo folder>`, with the repo's folder as its one
+   argument, and copy each line it prints, unchanged, into the `Toolkit drift` section of the
+   report. A drift finding is about the repo, not the pull request: it is never blocking, never
+   fixed by this skill, never a suggested story and never changes the verdict, also when the pull
+   request touches the file the finding names. When the script is missing or exits non-zero,
+   write `not checked: <reason>` in the section and carry on with the preflight.
 
 ### 2. Fix what is safely fixable
 
@@ -207,6 +214,9 @@ Lenses: <applied>  (scoped out: <lens — reason>)
    <Why it's valuable, where the issue lives.>
    Impact if not addressed: <concrete consequence — risk, cost, or missed benefit.>
 
+### Toolkit drift (this repo, not this PR)
+1. <finding line, as the script printed it>
+
 ### Verdict
 <one of:>
 - "Ready to request review — no blocking findings."
@@ -219,6 +229,7 @@ Human review focus: <two or three places where the reviewer's judgement is neede
 Omit the "Acceptance criteria" section for Dependabot, docs-only and tiny PRs,
 and say so in the `Spec:` line. If some findings were fixed and others weren't,
 report both plainly — never imply everything is resolved when it isn't.
+Omit the "Toolkit drift" section when the drift check exits 0 and prints nothing.
 
 ## Anti-patterns
 
@@ -231,6 +242,7 @@ report both plainly — never imply everything is resolved when it isn't.
   having reproduced it.
 - Touching an artefact matched by `Frozen artefacts` or a delivered spec to
   clear a finding.
+- Fixing a toolkit drift finding, or counting it as blocking.
 - Amending, rebasing, or force-pushing; skipping hooks; pushing anywhere but
   the PR's own head branch.
 - Claiming a finding is fixed without the full gate passing on the change.

@@ -59,9 +59,11 @@ wording under a label may be improved later without a spec.
 three are added after it:
 
 - **One level per rule.** A rule's full set of cases lives at one level, the fastest that can
-  prove it. Each level above holds one case that succeeds and one that is refused for each entry
-  point (endpoint, screen, command or handler), not for each rule. The slowest level holds only
-  what needs the real dependency. An entry point that cannot refuse has the first case only.
+  prove it. Each level above holds, for each entry point (endpoint, screen, command or handler),
+  one case that succeeds and one refused case for each route a refusal takes to the caller, not
+  for each rule. Refusals share a route when the same code turns them into the same kind of
+  response, such as one status code. The slowest level holds only what needs the real dependency.
+  An entry point that cannot refuse has the first case only.
 - **Test a shared rule once.** A rule that several callers use has its full set of cases in one
   place. Each caller has one case that shows it uses the rule.
 - **One table, not many tests.** Cases that differ only in input and expected result are rows of
@@ -87,11 +89,12 @@ build pass" also stands.
 ### Skills that write and review tests
 
 - `skills/spec-clarify/SKILL.md`, phase 7, "One test level per rule": "one case at the level
-  above that proves the wiring" becomes the two cases for each entry point that the slice adds or
-  changes. A case that an earlier slice already has counts and is not written again. The Verified
-  by text in the phase 8 format block says the same. The worked example in its README already
-  follows this and does not change: slice 2 has the case that succeeds and slice 3 adds the
-  refused one.
+  above that proves the wiring" becomes, for each entry point that the slice adds or changes, one
+  case that succeeds and one refused case for each route. A case that an earlier slice already has
+  counts and is not written again. The Verified by text in the phase 8 format block says the same.
+  The worked example in its README already follows this and does not change: slice 2 has the case
+  that succeeds, and slice 3 adds one refused case because its three rules share one error
+  response.
 - `skills/pr-review/SKILL.md`:
   - The `testing` lens also checks for redundant tests among those the pull request adds or edits.
   - Step 7 says a redundant test is always non-blocking, although it breaks a repo standard. The
@@ -203,7 +206,7 @@ Each slice:
 |---|---|
 | Where the change goes | The toolkit, not one consuming repo, because other repos have the same problem. Author, 15 December 2026. |
 | Team feedback | The author shared the findings with the team on Slack and reported that the team agrees with the proposal. Author, 16 December 2026. |
-| Cases at the level above | One that succeeds and one that is refused, for each entry point. One case alone was declined because nothing at that level would show a refusal, and one case per kind of refusal because it saves little. Author, 16 December 2026. |
+| Cases at the level above | For each entry point, one that succeeds and one refused case for each route a refusal takes to the caller. One refused case in all was decided first and changed in review, see "Review of the spec". One case alone was declined because nothing at that level would show a refusal, and one case for every kind of refusal, whatever its route, because it saves little. Author, 16 December 2026. |
 | Refactors of earlier code | Listed as separate work in the pull request description, with no Jira story. When the slice cannot be finished without one, the build stops and the author adds a refactor slice before it. Allowing small refactors was declined, as was never stopping for one. Author, 16 December 2026. |
 | Level of a redundant test finding | Non-blocking in `pr-review` and `pr-preflight`. The author of the pull request decides, and no one has to remove a test to get an approval. Author, 16 December 2026. |
 | Existing tests | The rules apply to new and changed tests only. Author, 16 December 2026. |
@@ -211,8 +214,8 @@ Each slice:
 | Priority | P2. Author, 16 December 2026. |
 | Details of the rules | Five points proposed by the skill and confirmed by the author, 16 December 2026: a test matched by `Frozen artefacts` is never redundant; a redundant test finding names the test that covers it; a second copy of earlier code is allowed, so that duplication alone does not stop a build; the refactor rule applies to work built by hand too; and new business rules are kept apart from data access. |
 | Gate check | `verify.sh` pins the new labels and markers and the absence of the replaced wording, as spec 0006 did for slicing. Proposed by the skill and confirmed by the author, 16 December 2026. |
-| Review of the spec | Three points from the review of pull request DEFRA/waste-manage-account-ai-toolkit#23, 16 December 2026. The two cases are counted for each entry point, not only an endpoint or screen, so that the rule also fits commands, handlers and scripts. A case that an earlier slice already has counts, so a slice that only adds rules to an entry point adds the refused case alone. Separate work is listed in the pull request description, so that work built by hand has a place for it too; it needs no Jira story. Author, 16 December 2026. |
-| Earlier specs | `specs/0006-slice-by-behaviour.md` decided "One level per rule" with one case at the level above for each rule. This spec replaces that count with two cases for each entry point, in `quality-assurance.md` and in Verified by. The rest of that decision stands: one level holds a rule's full cases, and Verified by records it. Its decision that a refactor is its own slice also stands and now covers test helpers and refactors found during a build. Spec 0006 is not edited. |
+| Review of the spec | Four points from the review of pull request DEFRA/waste-manage-account-ai-toolkit#23, 16 December 2026. The cases at the level above are counted for each entry point, not only an endpoint or screen, so that the rule also fits commands, handlers and scripts. A case that an earlier slice already has counts, so a slice that only adds rules to an entry point adds only the refused cases it needs. Refused cases are counted by the route a refusal takes to the caller, so that one wired differently, such as a `401` from middleware beside a validation error, still has a test at that level. Separate work is listed in the pull request description, so that work built by hand has a place for it too; it needs no Jira story. Author, 16 December 2026. |
+| Earlier specs | `specs/0006-slice-by-behaviour.md` decided "One level per rule" with one case at the level above for each rule. This spec replaces that count with one case that succeeds and one refused case for each route, at each entry point, in `quality-assurance.md` and in Verified by. The rest of that decision stands: one level holds a rule's full cases, and Verified by records it. Its decision that a refactor is its own slice also stands and now covers test helpers and refactors found during a build. Spec 0006 is not edited. |
 | Type and risk | Improvement, medium. Proposed by the skill and confirmed by the author, 16 December 2026. |
 
 ## Open Questions
@@ -232,8 +235,8 @@ Medium, because the rules reach every consuming repo as soon as they merge.
 
 - **A useful test is left out.** Fewer tests above the rule's own level could hide a wiring fault
   in one kind of refusal. Every refusal keeps its full cases at the rule's own level, one refused
-  case stays at each level above, and a redundant test finding has to name the test that covers
-  it and never blocks.
+  case for each route stays at each level above, and a redundant test finding has to name the test
+  that covers it and never blocks.
 - **Ralph's own prompts pull the other way.** Its review prompt, as installed on the author's
   machine, asks for a finding on duplication even when the other copy is older. The shared rule
   may not win every time. The manual check for slice 2 shows whether it does; if not, the prompt
@@ -253,8 +256,9 @@ Medium, because the rules reach every consuming repo as soon as they merge.
     On a pull request without repeated tests, nothing is raised.
   - Slice 1: run `pr-preflight` on your own pull request with the same kind of repeat. It reports
     the test, changes nothing, and the verdict is still ready.
-  - Slice 1: run `spec-clarify` on an invented endpoint with three refusal rules. Verified by names
-    one level for the full cases, and one success and one refusal at the level above.
+  - Slice 1: run `spec-clarify` on an invented endpoint with three validation rules that share one
+    error response and one rule refused with another status code. Verified by names one level for
+    the full cases, and one success and two refusals at the level above.
   - Slice 2: deliver a slice whose new tests resemble helpers in an existing test file. The
     helpers stay where they are, and the pull request description and the report's Notes line
     list the duplication.

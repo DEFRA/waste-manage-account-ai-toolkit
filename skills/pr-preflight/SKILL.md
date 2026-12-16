@@ -129,7 +129,10 @@ When the table or one of these entries is absent, stop and report
    it violates a repo standard on lines the PR touches; **non-blocking (in
    spec)**, your discretion; **out of scope**, draft a new Jira story instead:
    title, short description, and the impact of not addressing it, ready for
-   the backlog.
+   the backlog. A redundant test finding is always non-blocking, although a
+   redundant test breaks a repo standard. The finding names the test that
+   already covers the same faults and suggests what to merge; a finding that
+   cannot name that test is not raised.
 7. **Check the description against the diff**: mismatched claims are blocking.
    When the code is wrong, fix the code (section 2). When the description is
    wrong, or "How to test" is missing, stale, or could not be followed without
@@ -167,8 +170,8 @@ needing manual attention:
   and said "just fix it".
 
 Security-control choices, schema or changelog changes, API contract changes,
-architecture or boundary changes, PR splits, and anything where two plausible
-fixes disagree are never auto-fixed: the report explains what is wrong and why
+architecture or boundary changes, PR splits, redundant tests, and anything where
+two plausible fixes disagree are never auto-fixed: the report explains what is wrong and why
 it needs a decision.
 
 **Applying fixes:**
@@ -243,6 +246,8 @@ Omit the "Toolkit drift" section when the drift check exits 0 and prints nothing
 - Touching an artefact matched by `Frozen artefacts` or a delivered spec to
   clear a finding.
 - Fixing a toolkit drift finding, or counting it as blocking.
+- Merging or removing a redundant test: the finding is reported, and the
+  author decides.
 - Amending, rebasing, or force-pushing; skipping hooks; pushing anywhere but
   the PR's own head branch.
 - Claiming a finding is fixed without the full gate passing on the change.

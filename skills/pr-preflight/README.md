@@ -38,7 +38,7 @@ The agent-facing procedure is in [SKILL.md](SKILL.md); this file is for develope
    slice's Size cell in the spec says `over the guide:` with a reason: then the size is
    accepted in the spec.
 2. It reviews with the pr-review lenses, maps the acceptance criteria to evidence and classifies
-   every finding.
+   every finding. A redundant test finding is non-blocking and is never fixed by the skill.
 3. It runs `scripts/check-consumer.sh` on the repo and reports what it prints in a
    `Toolkit drift` section. A drift finding is about the repo, not the PR: it is never blocking
    and never fixed.

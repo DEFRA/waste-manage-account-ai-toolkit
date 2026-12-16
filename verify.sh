@@ -155,6 +155,10 @@ check_drift_check_is_called() {
   for file in "${DRIFT_CHECK_CALLERS[@]}"; do
     grep -qF -- 'scripts/check-consumer.sh' "$file" || fail "$file lacks 'scripts/check-consumer.sh'"
   done
+  # The path also appears in the hook's "and <n> more" line, so the hook is
+  # checked for the assignment that it runs.
+  grep -qE -- '^DRIFT_CHECK=.*/scripts/check-consumer\.sh"?$' hooks/session-start.sh \
+    || fail "hooks/session-start.sh does not set DRIFT_CHECK to scripts/check-consumer.sh"
 }
 
 require_tool shellcheck

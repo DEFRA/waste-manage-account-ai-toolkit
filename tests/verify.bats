@@ -204,6 +204,46 @@ remove_text() {
   [[ $output == *"FAIL: rules/shared/quality-assurance.md lacks '**One level per rule.**'"* ]]
 }
 
+@test "verify.sh fails naming each file that lacks a lean change rule text" {
+  local entry file text
+  for entry in \
+    'rules/shared/quality-assurance.md|**Test a shared rule once.**' \
+    'rules/shared/quality-assurance.md|**One table, not many tests.**' \
+    'rules/shared/quality-assurance.md|**No redundant tests.**' \
+    'rules/shared/common-coding.md|**Rules apart from data access.**' \
+    'skills/pr-review/SKILL.md|redundant test' \
+    'skills/pr-preflight/SKILL.md|redundant test'; do
+    file="${entry%%|*}"
+    text="${entry#*|}"
+    cp "$file" "$BATS_TEST_TMPDIR/saved"
+    remove_text "$file" "$text"
+
+    run ./verify.sh
+
+    [ "$status" -eq 1 ]
+    [[ $output == *"FAIL: $file lacks '$text'"* ]] || false
+    cp "$BATS_TEST_TMPDIR/saved" "$file"
+  done
+}
+
+@test "verify.sh fails naming each file that holds replaced lean change text" {
+  local entry file text
+  for entry in \
+    'rules/shared/quality-assurance.md|the level above holds one case' \
+    'skills/spec-clarify/SKILL.md|one case at the level above'; do
+    file="${entry%%|*}"
+    text="${entry#*|}"
+    cp "$file" "$BATS_TEST_TMPDIR/saved"
+    echo "$text" >> "$file"
+
+    run ./verify.sh
+
+    [ "$status" -eq 1 ]
+    [[ $output == *"FAIL: $file holds the replaced text '$text'"* ]] || false
+    cp "$BATS_TEST_TMPDIR/saved" "$file"
+  done
+}
+
 @test "verify.sh fails when spec-clarify README.md holds the token 'PayCal'" {
   echo "| 5 | Reserve a PayCal book |" >> skills/spec-clarify/README.md
 

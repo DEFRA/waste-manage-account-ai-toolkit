@@ -13,7 +13,7 @@ Shared by the Manage Account repos. These rules were in every repo's `AGENTS.md`
 
 - An AI-suggested change must be in spec: the linked story's acceptance criteria, plus these rules applied to the lines the change touches.
 - A valuable finding outside that scope is raised as a suggested new Jira story, never as a change or a change request on the pull request.
-- **A slice does not refactor earlier code.** Moving, renaming or restructuring code or test helpers that were there before the slice, with no change in behaviour, is separate work. Calling that code, adding to it, or changing it for the slice's own behaviour is not a refactor. When a build or a review finds duplication with earlier code, leave the code as it is and list the refactor as separate work at the end of "What changed" in the pull request description; it needs no Jira story. A second copy is allowed by the rule of three. When the slice cannot meet a criterion or pass a check without the refactor, stop and report.
+- **A slice does not refactor earlier code.** Moving, renaming or restructuring code or test helpers that were there before the slice, with no change in behaviour, is separate work. Calling that code, adding to it, or changing it for the slice's own behaviour is not a refactor. When a build or a review finds duplication with earlier code, leave the code as it is and list the refactor as separate work at the end of "What changed" in the pull request description, not as a suggested Jira story. A second copy is allowed by the rule of three. When the slice cannot meet a criterion or pass a check without the refactor, stop and report.
 
 ## Specs
 

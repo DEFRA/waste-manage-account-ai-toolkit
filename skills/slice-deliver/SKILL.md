@@ -193,8 +193,9 @@ run `wait 14400` that way instead of looping. Stay quiet while waiting. Then run
 
 Stop without running anything, and say why, when the log shows one of the cases this skill
 reserves for the developer: a failure that would need a change to a path matched by
-`Frozen artefacts`, a delivered spec that would need editing, or an acceptance criterion that
-cannot be met without a decision.
+`Frozen artefacts`, a delivered spec that would need editing, an acceptance criterion that
+cannot be met without a decision, or a refactor of earlier code that the slice needs and the spec
+does not plan.
 
 ### 4. The full gate
 
@@ -291,7 +292,7 @@ Every stop is one of four kinds. Say which, so the developer knows how much has 
 |---|---|---|
 | Blocked before start | A blocker at `checks`, or a failed `probe` | Nothing has changed |
 | Failed step | ralph failed or left items open, a rejected push, a red gate, red or slow CI | Earlier stages are done and recorded; the pull request, if any, is a draft |
-| Needs your decision | A frozen thing would have to change, an acceptance criterion cannot be met, a `[NEEDS MANUAL FIX]` finding, a slice over the size guide that the spec does not accept with `over the guide:`, a conflict with `main` | The same; no fix was attempted |
+| Needs your decision | A frozen thing would have to change, an acceptance criterion cannot be met, a `[NEEDS MANUAL FIX]` finding, a slice over the size guide that the spec does not accept with `over the guide:`, a refactor of earlier code that the slice needs and the spec does not plan, a conflict with `main` | The same; no fix was attempted |
 | Waiting on the previous slice | `stacked-waiting` | The slice is built, gated and pushed, and its pull request is a draft. Nothing failed |
 
 ## What to say in chat
@@ -327,6 +328,12 @@ Message for the team:
 
 For a slice over the size guide that the spec does not accept, "To continue" names both ways on:
 the author re-slices the spec, or adds `over the guide: <reason>` to the slice's Size cell.
+
+For a refactor of earlier code that the slice needs and the spec does not plan, "To continue"
+names these steps, in order: add the refactor to the spec as its own slice before this one and
+renumber the slices after it; abandon the slice in flight with `slice.sh reset`; rename or remove
+its branch; then deliver the refactor slice. The developer does these steps, not the skill,
+because `slice.sh` finds a slice's state and branch by its number.
 
 Report what is true. If a stage was not reached or a check was not run, say so; never describe a
 draft pull request as ready or a stopped slice as delivered.

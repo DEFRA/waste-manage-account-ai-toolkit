@@ -84,8 +84,10 @@ and ask for the slice again. It re-runs the gate on the updated branch and carri
 ## What you get
 
 A few lines in chat: the pull request link, what was built and checked, anything you should know,
-and what comes next. Below them is a message for the team with the link, the size and the review
-focus, ready to paste. The skill does not send it and does not request reviewers.
+and what comes next. Refactors of earlier code that the build found and left alone, noted under
+`Separate work` in ralph's `PROGRESS.md`, are listed at the end of "What changed" in the pull
+request description and in the report's notes. Below them is a message for the team with the
+link, the size and the review focus, ready to paste. The skill does not send it and does not request reviewers.
 
 ## If it stops
 
@@ -98,9 +100,14 @@ four kinds of stop:
   phase that failed and never starts the slice over.
 - **Needs your decision:** a path matched by `Frozen artefacts` would have to change, an acceptance
   criterion cannot be met, `pr-preflight` reported a `[NEEDS MANUAL FIX]` finding, the slice is
-  over the size guide or the pull request conflicts with `main`. The pull request stays a draft.
+  over the size guide, the slice needs a refactor of earlier code that the spec does not plan, or
+  the pull request conflicts with `main`. The pull request stays a draft.
   A slice whose Size cell in the spec says `over the guide: <reason>` is the exception to the size
   stop: the spec accepts it, so the skill carries on and the `Size:` line repeats the reason.
+  For the refactor stop, you take these steps, not the skill, because `slice.sh` finds a slice
+  by its number: add the refactor to the spec as its own slice before this one and renumber the
+  slices after it; abandon the slice in flight with `slice.sh reset`; rename or remove its branch;
+  then deliver the refactor slice.
 - **Waiting on the previous slice:** the slice was built on top of one that is not in `main` yet.
   Nothing failed; see "Building on a slice that is not merged yet".
 

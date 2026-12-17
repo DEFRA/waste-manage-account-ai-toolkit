@@ -26,7 +26,8 @@ Shared by the Manage Account repos. These rules were in every repo's `AGENTS.md`
 
 - One plan item per iteration.
 - Never stage or commit the loop's artefacts: `IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, `PROMPT_*.md`, `ralph.yaml` and `.ralph/`. The repo's `.gitignore` lists them.
-- Stop and report, instead of forcing a fix, when a test of a path in the Repo profile's `Frozen artefacts` fails, when a delivered spec would need editing, or when an acceptance criterion cannot be met without a decision.
+- Stop and report, instead of forcing a fix, when a test of a path in the Repo profile's `Frozen artefacts` fails, when a delivered spec would need editing, when an acceptance criterion cannot be met without a decision, or when a criterion or check needs a refactor of earlier code that the spec does not plan.
+- The loop notes separate work in its `PROGRESS.md`, under the heading `Separate work`, and never makes it a plan item. Git ignores `PROGRESS.md`, so it is a working note: the pull request description is the record.
 
 ## Prompts and context
 

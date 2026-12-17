@@ -144,8 +144,10 @@ alone:
   to a later slice. When the slice leaves behaviour that a later slice completes, name that
   interim behaviour and the slice that completes it.
 - **One test level per rule.** Verified by names, for each rule the slice delivers, the test
-  level that holds the rule's full set of cases, one case at the level above that proves the
-  wiring, and the slowest level only for what needs the real dependency. The levels are the
+  level that holds the rule's full set of cases; for each entry point that the slice adds or
+  changes, one case that succeeds and one refused case for each route a refusal takes to the
+  caller, at each level above; and the slowest level only for what needs the real dependency. A
+  case that an earlier slice already has counts and is not written again. The levels are the
   testing pyramid's in `rules/shared/quality-assurance.md`: unit, integration and end to end.
   For each level it uses, Verified by names the entry in the Repo profile's `Test projects` that
   holds it.
@@ -205,7 +207,7 @@ slice)
 
 | Slice | Work | Criteria | Size | Verified by |
 |---|---|---|---|---|
-| 1 | what the slice builds and where it stops; any interim behaviour and the slice that completes it | the acceptance criteria it delivers, by number | `well within the guide`, `near the guide`, or `over the guide: <reason>` | per rule: the test level with its full cases, the wiring case above it, and what needs the real dependency |
+| 1 | what the slice builds and where it stops; any interim behaviour and the slice that completes it | the acceptance criteria it delivers, by number | `well within the guide`, `near the guide`, or `over the guide: <reason>` | per rule: the test level with its full cases, per entry point the slice adds or changes, one succeeding case and one refused case per route at each level above, and what needs the real dependency |
 
 ## Acceptance Criteria
 

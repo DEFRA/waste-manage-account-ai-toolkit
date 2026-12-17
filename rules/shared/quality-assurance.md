@@ -13,7 +13,10 @@ The repo's test projects, what each pins and how each runs are the Repo profile 
 ## Writing tests
 
 - Follow the testing pyramid: prove logic in unit tests, persistence and wiring in integration tests, and the public contract end to end. Do not reach for a slower test when a faster one proves the same thing.
-- **One level per rule.** A rule's full set of cases lives at one level, the fastest that can prove it; the level above holds one case that proves the wiring, and the slowest level only what needs the real dependency.
+- **One level per rule.** A rule's full set of cases lives at one level, the fastest that can prove it. Each level above holds, for each entry point (endpoint, screen, command or handler), one case that succeeds and one refused case for each route a refusal takes to the caller, not for each rule. Refusals share a route when the same code turns them into the same kind of response, such as one status code. The slowest level holds only what needs the real dependency. An entry point that cannot refuse has the first case only.
+- **Test a shared rule once.** A rule that several callers use has its full set of cases in one place. Each caller has one case that shows it uses the rule. This applies to the tests a change adds or edits.
+- **One table, not many tests.** Cases that differ only in input and expected result are rows of one table-driven test. Tests that repeat the same arrangement and action to check parts of one result become one test. This applies to the tests a change adds or edits.
+- **No redundant tests.** A test is redundant when another test already fails for every fault it would catch. Merge it or leave it out, and keep a case for every rule, refusal and edge case. This applies to the tests a change adds or edits: tidying the rest of a test file is separate work. A test matched by `Frozen artefacts` is never redundant.
 - Use the test framework and libraries the stack rule names. Do not introduce another test framework, assertion or mocking library.
 - Name tests by behaviour in the repo's existing style. A test name reads as a statement about the service.
 - Arrange, act, assert, with the arrangement built from the repo's shared fixtures where one exists.

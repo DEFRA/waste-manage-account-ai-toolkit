@@ -122,7 +122,7 @@ When the table or one of these entries is absent, stop and report
    | security     | Injection, auth policy on every endpoint, secrets, PII or credentials in logs, leaked internals in errors, unpinned actions or images | `rules/shared/security-logging.md`, `rules/shared/continuous-integration.md` |
    | quality      | Correctness, error handling, naming, readability, comments, linter or analyzer suppressions                                | `rules/shared/common-coding.md`, `rules/stack/<Stack rule>.md`          |
    | redundancy   | Dead code, duplication, speculative abstraction (rule of three), commented-out code                                        | `rules/shared/common-coding.md`                                         |
-   | testing      | Missing or weak tests, negative cases, coverage at least the stack rule's figure and never decreasing, artefacts matched by `Frozen artefacts` untouched | `rules/shared/quality-assurance.md`, `rules/stack/<Stack rule>.md` |
+   | testing      | Missing or weak tests, redundant tests among those the PR adds or edits, negative cases, coverage at least the stack rule's figure and never decreasing, artefacts matched by `Frozen artefacts` untouched | `rules/shared/quality-assurance.md`, `rules/stack/<Stack rule>.md` |
    | dependencies | Vetting rationale for a new package, exact versions, Dependabot groups updated, audit suppressions justified               | `AGENTS.md`, `rules/stack/<Stack rule>.md`                              |
    | PR hygiene   | Commit message rules, `<ticket-id>: ` title and Jira link when the work has a story, description matches the diff, "How to test" present and runnable by QA, PR within the size guide or its slice's Size cell says `over the guide:` with a reason, no loop artefacts | `rules/shared/git-workflow.md`                                     |
    | spec         | For changes under `Specs folder`: the standard sections present (metadata table, Problem/Opportunity, Proposed Solution, Acceptance Criteria, Out of Scope, Decisions, Open Questions, Dependencies, Risks), acceptance criteria testable with negative cases, sources cited, delivered specs untouched, a Work breakdown present, each slice over the guide split at a seam or given a reason after `over the guide:` in its Size cell | the `spec-clarify` skill |
@@ -146,6 +146,10 @@ When the table or one of these entries is absent, stop and report
      by `Frozen artefacts`, edits a delivered spec, or its description claims
      something the diff does not do. A reasonable maintainer would not merge until it is fixed.
    - **Non-blocking (in spec)**: worth the author's attention, their call.
+     A redundant test finding is always non-blocking, although a redundant test
+     breaks a repo standard. The finding names the test that already covers the
+     same faults and suggests what to merge; a finding that cannot name that test
+     is not raised.
    - **Out of scope**: valuable, but beyond this story: pre-existing issues in
      neighbouring code, refactoring opportunities, "while we're here"
      improvements. Never ask for these in the PR. Instead draft a new Jira story

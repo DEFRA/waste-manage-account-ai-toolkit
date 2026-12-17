@@ -43,6 +43,7 @@ Shared by the Manage Account repos from the DEFRA [common coding standards](http
 - Do not code for reuse until there is a confirmed need for reuse.
 - Apply the [rule of three](<https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)>) before abstracting.
 - Do not break the application apart until there is a confirmed need. The path to reuse is: module or namespace, then shared package, then (only with proven multi-service demand) a separate application.
+- **Rules apart from data access.** Put a business rule in code that takes values and returns a result, so that its tests need no database and no stand-in for one. Do not open a member only so that a test can replace it. This applies to new code; moving existing code is a refactor.
 
 ## Documentation and licensing
 

@@ -50,8 +50,8 @@ unplanned refactor, while every rule and edge case is still covered.
 
 ## Proposed Solution
 
-Each rule below starts with the bold label shown, on one line, because `verify.sh` pins it. The
-wording under a label may be improved later without a spec.
+Each rule below starts with the bold label shown. Its wording may be improved later without a
+spec.
 
 ### Testing rules
 
@@ -143,22 +143,10 @@ assertion changes.
 
 ### Verification
 
-`verify.sh` gains one check, `check_lean_change_rules`, with two arrays of file and text pairs: text
-that must be there (`FAIL: <file> lacks '<text>'`) and replaced text that must not be there
-(`FAIL: <file> holds the replaced text '<text>'`). These are the messages `check_slicing_rules`
-uses, and that check does not change.
-
-| File | Must hold | Must not hold | Slice |
-|---|---|---|---|
-| `rules/shared/quality-assurance.md` | `**Test a shared rule once.**`, `**One table, not many tests.**`, `**No redundant tests.**` | `the level above holds one case` | 1 |
-| `rules/shared/common-coding.md` | `**Rules apart from data access.**` | | 1 |
-| `skills/spec-clarify/SKILL.md` | | `one case at the level above` | 1 |
-| `skills/pr-review/SKILL.md`, `skills/pr-preflight/SKILL.md` | `redundant test` | | 1 |
-| `rules/shared/ai-assisted-development.md` | `**A slice does not refactor earlier code.**` | | 2 |
-| `skills/slice-deliver/SKILL.md` | `a refactor of earlier code` | | 2 |
-
-`tests/verify.bats` follows the new rules itself: one test loops over the text that must be there
-and one over the replaced text. Slice 2 adds its two rows to the first.
+`verify.sh` and `tests/verify.bats` do not change. The rules are text that people and AI tools
+read, and a check that a label is present would not show that the rule under it still says the same
+or is followed. A rule that is removed or reworded shows in the pull request's diff, and the code
+owners review it. The manual checks in Notes cover what the skills do with the rules.
 
 ### Work breakdown
 
@@ -167,20 +155,20 @@ where a refactor goes. Criterion 8 holds for both slices.
 
 | Slice | Work | Criteria | Size | Verified by |
 |---|---|---|---|---|
-| 1 | "Testing rules", "Rules apart from data access" and "Skills that write and review tests": `quality-assurance.md`, `common-coding.md`, the test level text in `skills/spec-clarify/SKILL.md`, the `pr-review` and `pr-preflight` skills and READMEs, and `check_lean_change_rules` in `verify.sh` with its slice 1 rows. Stops before anything about refactors found during a build. | 1 to 5 | well within the guide | `tests/verify.bats` holds the full cases, criteria 1 to 5, in two looping tests. No level above it: the rules and skills are read by a person, see the manual checks in Notes. |
-| 2 | "Refactors found during a build": `ai-assisted-development.md`, the `slice-deliver` skill and README, the refactor text in `skills/spec-clarify/SKILL.md`, and the slice 2 rows of `check_lean_change_rules`. | 6, 7 | well within the guide | `tests/verify.bats`: criteria 6 and 7, as two more rows of slice 1's test. The manual checks in Notes for what the loop and the skill do. |
+| 1 | "Testing rules", "Rules apart from data access" and "Skills that write and review tests": `quality-assurance.md`, `common-coding.md`, the test level text in `skills/spec-clarify/SKILL.md`, and the `pr-review` and `pr-preflight` skills and READMEs. Stops before anything about refactors found during a build. | 1 to 5 | well within the guide | Review of the diff for criteria 1 to 5, and the slice 1 manual checks in Notes for what the skills do. No automated test: the change is text only. |
+| 2 | "Refactors found during a build": `ai-assisted-development.md`, the `slice-deliver` skill and README, and the refactor text in `skills/spec-clarify/SKILL.md`. | 6, 7 | well within the guide | Review of the diff for criteria 6 and 7, and the slice 2 manual checks in Notes for what the loop and the skill do. No automated test: the change is text only. |
 
 ## Acceptance Criteria
 
-`./verify.sh`, on a copy of the repo in `tests/verify.bats`:
+Checked by reading the pull request's diff:
 
-- [ ] 1. It fails, naming the file and the label, when `rules/shared/quality-assurance.md` lacks any one of `**Test a shared rule once.**`, `**One table, not many tests.**` and `**No redundant tests.**`.
-- [ ] 2. It fails, naming the file and the label, when `rules/shared/common-coding.md` lacks `**Rules apart from data access.**`.
-- [ ] 3. It fails, naming the file, when `skills/pr-review/SKILL.md` or `skills/pr-preflight/SKILL.md` lacks `redundant test`.
-- [ ] 4. Negative: it fails when `rules/shared/quality-assurance.md` holds the replaced text `the level above holds one case`.
-- [ ] 5. Negative: it fails when `skills/spec-clarify/SKILL.md` holds the replaced text `one case at the level above`.
-- [ ] 6. It fails, naming the file and the label, when `rules/shared/ai-assisted-development.md` lacks `**A slice does not refactor earlier code.**`.
-- [ ] 7. It fails, naming the file, when `skills/slice-deliver/SKILL.md` lacks `a refactor of earlier code`.
+- [ ] 1. `rules/shared/quality-assurance.md` holds the rules `**Test a shared rule once.**`, `**One table, not many tests.**` and `**No redundant tests.**`, as "Testing rules" describes them.
+- [ ] 2. `rules/shared/common-coding.md` holds the rule `**Rules apart from data access.**`.
+- [ ] 3. `skills/pr-review/SKILL.md` and `skills/pr-preflight/SKILL.md` report a redundant test as non-blocking, and `pr-preflight` never merges or removes one.
+- [ ] 4. Negative: `rules/shared/quality-assurance.md` no longer asks for one case at the level above for each rule.
+- [ ] 5. Negative: `skills/spec-clarify/SKILL.md` no longer asks for one case at the level above for each rule.
+- [ ] 6. `rules/shared/ai-assisted-development.md` holds the rule `**A slice does not refactor earlier code.**`.
+- [ ] 7. `skills/slice-deliver/SKILL.md` stops for a refactor of earlier code that the slice needs and the spec does not plan.
 
 Each slice:
 
@@ -213,7 +201,7 @@ Each slice:
 | Slices | Two: the testing rules, then refactors. Author, 16 December 2026. |
 | Priority | P2. Author, 16 December 2026. |
 | Details of the rules | Five points proposed by the skill and confirmed by the author, 16 December 2026: a test matched by `Frozen artefacts` is never redundant; a redundant test finding names the test that covers it; a second copy of earlier code is allowed, so that duplication alone does not stop a build; the refactor rule applies to work built by hand too; and new business rules are kept apart from data access. |
-| Gate check | `verify.sh` pins the new labels and markers and the absence of the replaced wording, as spec 0006 did for slicing. Proposed by the skill and confirmed by the author, 16 December 2026. |
+| Gate check | None. `verify.sh` does not pin the new labels or the absence of the replaced wording. The check and its two tests were built in slice 1 and removed in review of pull request DEFRA/waste-manage-account-ai-toolkit#24: they showed only that a label was present, not what the rule says, and repeated the same text in three places. A removed rule shows in the diff. The slicing check from spec 0006 stays as it is. Author, 17 December 2026. |
 | Review of the spec | Four points from the review of pull request DEFRA/waste-manage-account-ai-toolkit#23, 16 December 2026. The cases at the level above are counted for each entry point, not only an endpoint or screen, so that the rule also fits commands, handlers and scripts. A case that an earlier slice already has counts, so a slice that only adds rules to an entry point adds only the refused cases it needs. Refused cases are counted by the route a refusal takes to the caller, so that one wired differently, such as a `401` from middleware beside a validation error, still has a test at that level. Separate work is listed in the pull request description, so that work built by hand has a place for it too; it needs no Jira story. Author, 16 December 2026. |
 | Earlier specs | `specs/0006-slice-by-behaviour.md` decided "One level per rule" with one case at the level above for each rule. This spec replaces that count with one case that succeeds and one refused case for each route, at each entry point, in `quality-assurance.md` and in Verified by. The rest of that decision stands: one level holds a rule's full cases, and Verified by records it. Its decision that a refactor is its own slice also stands and now covers test helpers and refactors found during a build. Spec 0006 is not edited. |
 | Type and risk | Improvement, medium. Proposed by the skill and confirmed by the author, 16 December 2026. |
@@ -225,9 +213,8 @@ None.
 ## Dependencies
 
 - Slice 4 of spec 0007 (pull request DEFRA/waste-manage-account-ai-toolkit#22) changed
-  `skills/pr-preflight/SKILL.md` and its README, `verify.sh` and `tests/verify.bats`, which slice 1
-  also changes. It has merged, so slice 1 starts from a `main` that holds it.
-- Slice 2 adds rows to the check and the test that slice 1 creates.
+  `skills/pr-preflight/SKILL.md` and its README, which slice 1 also changes. It has merged, so
+  slice 1 starts from a `main` that holds it.
 
 ## Risks
 
@@ -246,7 +233,8 @@ Medium, because the rules reach every consuming repo as soon as they merge.
   should be rare.
 - **Copies stay longer.** Duplication is listed as separate work, and someone has to pick it up.
   The pull request description and the delivered report list it so that it is not lost.
-- **Pinned text.** Rewording a label means changing `verify.sh` in the same pull request.
+- **A rule is lost in a later edit.** No check fails when a rule's text is removed or changed. The
+  diff shows it and the code owners review it.
 
 ## Notes
 

@@ -135,7 +135,9 @@ alone:
   created; when it has to rewrite that slice's lines, the seam is wrong.
 - **A refactor is its own slice.** A refactor of existing code that the new work needs comes
   before the behaviour that needs it and changes no behaviour. Its Verified by says the existing
-  tests pass unedited.
+  tests pass unedited. This covers test helpers too: when the new tests need helpers that now
+  sit inside another test file, moving them is the refactor slice. For such a move, existing
+  tests change only in how they reach the helper, and no assertion changes.
 - **Slice a pull request, not a task.** A slice has its own observable result and its own tests.
   Never a "README", "tests" or "run the full suite" slice: documentation, tests and the full gate
   belong to every slice.

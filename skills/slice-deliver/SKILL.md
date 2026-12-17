@@ -234,6 +234,9 @@ plan alone.
 - A stacked slice still targets `main`, because the checks run only for pull requests into
   `main`. Say in "Why" which pull request it is stacked on (`base_pr_url`) and that the diff
   includes that slice until it is merged.
+- **Separate work:** list each entry under the `Separate work` heading in `PROGRESS.md` at the
+  end of "What changed" in the description. Git ignores `PROGRESS.md`, so the description is the
+  record.
 - Pass `-R <repo>` or the pull request URL to every `gh` command: `gh` cannot find the repository
   from a remote that uses an SSH host alias.
 
@@ -307,7 +310,7 @@ no log dumps, no plan contents.
 PR: <pr_url>
 - Build: ralph <phases that ran>, <n> commits, <files> files (+<adds>/-<dels>, <n> generated)
 - Checks: gate passed at <short sha> · CI passed · preflight fixed <n>, none left
-- Notes: <warnings, accepted findings, anything not verified; omit the line when there are none>
+- Notes: <warnings, accepted findings, anything not verified, the entries under `Separate work` in `PROGRESS.md`; omit the line when there are none>
 - Next: <"slice <n+1> once this is merged: /slice-deliver spec <NNNN> slice <n+1>" | "last slice: the spec is complete when this merges">
 
 Message for the team:

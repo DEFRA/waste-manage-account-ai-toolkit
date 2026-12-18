@@ -92,6 +92,13 @@ check_claude_settings() {
     || fail ".claude/settings.json differs from $template"
 }
 
+check_plugin_has_no_version() {
+  local plugin='.claude-plugin/plugin.json'
+  if jq -e 'has("version")' "$plugin" >/dev/null; then
+    fail "$plugin has a version key"
+  fi
+}
+
 front_matter_value() {
   local key="$1" file="$2"
   awk -v key="$key" '
@@ -175,6 +182,7 @@ require_tool jq
 check_shell_scripts
 check_manifests
 check_claude_settings
+check_plugin_has_no_version
 check_skill_front_matter
 check_skills_and_scripts_are_generic
 check_shared_rules_are_stack_free

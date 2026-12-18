@@ -27,6 +27,8 @@ this file wins.
 - Never edit a delivered spec. A change to what a delivered spec decided is a new spec.
 - A script that the session-start hook and a skill both run lives in the root `scripts/` folder;
   a script that only one skill runs stays in that skill's `scripts/` folder.
+- `.claude-plugin/plugin.json` has no `version`. Codex installs the plugin under a folder named
+  after it, and `AGENTS.md` names that folder `local` (`./verify.sh` checks).
 
 ## Tests
 

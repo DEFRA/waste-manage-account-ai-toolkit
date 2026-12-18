@@ -233,3 +233,13 @@ remove_text() {
   [ "$status" -eq 1 ]
   [[ $output == *"FAIL: .claude/settings.json differs from templates/settings.json"* ]]
 }
+
+@test "verify.sh fails when plugin.json sets a version" {
+  jq '.version = "1.0.0"' .claude-plugin/plugin.json > plugin.tmp
+  mv plugin.tmp .claude-plugin/plugin.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: .claude-plugin/plugin.json has a version key"* ]]
+}

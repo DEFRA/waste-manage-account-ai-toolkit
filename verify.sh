@@ -99,6 +99,19 @@ check_plugin_has_no_version() {
   fi
 }
 
+check_codex_config() {
+  local template='templates/codex-config.toml'
+  local marketplace plugin
+  marketplace="$(jq -r .name .claude-plugin/marketplace.json)"
+  plugin="$(jq -r .name .claude-plugin/plugin.json)"
+  grep -qxF -- "[marketplaces.$marketplace]" "$template" \
+    || fail "$template lacks the line '[marketplaces.$marketplace]'"
+  grep -qxF -- "[plugins.\"$plugin@$marketplace\"]" "$template" \
+    || fail "$template lacks the line '[plugins.\"$plugin@$marketplace\"]'"
+  cmp -s "$template" .codex/config.toml \
+    || fail ".codex/config.toml differs from $template"
+}
+
 front_matter_value() {
   local key="$1" file="$2"
   awk -v key="$key" '
@@ -183,6 +196,7 @@ check_shell_scripts
 check_manifests
 check_claude_settings
 check_plugin_has_no_version
+check_codex_config
 check_skill_front_matter
 check_skills_and_scripts_are_generic
 check_shared_rules_are_stack_free

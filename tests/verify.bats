@@ -243,3 +243,32 @@ remove_text() {
   [ "$status" -eq 1 ]
   [[ $output == *"FAIL: .claude-plugin/plugin.json has a version key"* ]]
 }
+
+@test "verify.sh fails when the Codex config names another marketplace" {
+  jq '.name = "other-marketplace"' .claude-plugin/marketplace.json > marketplace.tmp
+  mv marketplace.tmp .claude-plugin/marketplace.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: templates/codex-config.toml lacks the line '[marketplaces.other-marketplace]'"* ]]
+}
+
+@test "verify.sh fails when the Codex config names another plugin" {
+  jq '.name = "other-plugin"' .claude-plugin/plugin.json > plugin.tmp
+  mv plugin.tmp .claude-plugin/plugin.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: templates/codex-config.toml lacks the line '[plugins.\"other-plugin@waste-manage-account-ai-toolkit\"]'"* ]]
+}
+
+@test "verify.sh fails when .codex/config.toml differs from the template" {
+  echo "enabled = false" >> .codex/config.toml
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: .codex/config.toml differs from templates/codex-config.toml"* ]]
+}

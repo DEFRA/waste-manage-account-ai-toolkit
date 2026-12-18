@@ -13,6 +13,7 @@ Shared by the Manage Account repos. These rules were in every repo's `AGENTS.md`
 
 - An AI-suggested change must be in spec: the linked story's acceptance criteria, plus these rules applied to the lines the change touches.
 - A valuable finding outside that scope is raised as a suggested new Jira story, never as a change or a change request on the pull request.
+- **A slice does not refactor earlier code.** Moving, renaming or restructuring code or test helpers that were there before the slice, with no change in behaviour, is separate work. Calling that code, adding to it, or changing it for the slice's own behaviour is not a refactor. When a build or a review finds duplication with earlier code, leave the code as it is and list the refactor as separate work at the end of "What changed" in the pull request description, not as a suggested Jira story. A second copy is allowed by the rule of three. When the slice cannot meet a criterion or pass a check without the refactor, stop and report.
 
 ## Specs
 
@@ -25,7 +26,8 @@ Shared by the Manage Account repos. These rules were in every repo's `AGENTS.md`
 
 - One plan item per iteration.
 - Never stage or commit the loop's artefacts: `IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, `PROMPT_*.md`, `ralph.yaml` and `.ralph/`. The repo's `.gitignore` lists them.
-- Stop and report, instead of forcing a fix, when a test of a path in the Repo profile's `Frozen artefacts` fails, when a delivered spec would need editing, or when an acceptance criterion cannot be met without a decision.
+- Stop and report, instead of forcing a fix, when a test of a path in the Repo profile's `Frozen artefacts` fails, when a delivered spec would need editing, when an acceptance criterion cannot be met without a decision, or when a criterion or check needs a refactor of earlier code that the spec does not plan.
+- The loop notes separate work in its `PROGRESS.md`, under the heading `Separate work`, and never makes it a plan item. Git ignores `PROGRESS.md`, so it is a working note: the pull request description is the record.
 
 ## Prompts and context
 

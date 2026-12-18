@@ -121,8 +121,9 @@ This repo gets the same file as its own `.codex/config.toml`.
    the marketplace may not be added yet), `codex plugin marketplace add <path>`, then
    `codex plugin add ...` as above.
 4. Only after the plugin is installed, clean up the install of spec 0001:
-   - remove each symlink in `~/.agents/skills` whose target is inside the old clone folder;
-     symlinks to anywhere else and real folders stay;
+   - remove each symlink in `~/.agents/skills` whose target is inside the old clone folder, or
+     inside `skills/` of the folder `~/.wma-ai-toolkit` links to (a checkout, after the old
+     `install.sh --dir`); symlinks to anywhere else and real folders stay;
    - remove `~/.wma-ai-toolkit` when it is a symlink; when it is a real folder, leave it, print
      `install.sh: ~/.wma-ai-toolkit is not a symlink; remove it by hand` and exit 1;
    - leave the old clone folder in place and print its path, saying it can be deleted: the script
@@ -192,7 +193,7 @@ the toolkit reaching developers by itself; the README and `verify.sh` changes to
 - [ ] 1. With `codex` on the PATH, `install.sh` runs `codex plugin marketplace add DEFRA/waste-manage-account-ai-toolkit` and then `codex plugin add wma-ai-toolkit@waste-manage-account-ai-toolkit`, prints the installed message and exits 0, each time it is run.
 - [ ] 2. Without `codex` on the PATH, `install.sh` exits 1 with `codex not found on the PATH` and changes no file.
 - [ ] 3. When a `codex` call fails, `install.sh` exits non-zero and leaves the old skill links and `~/.wma-ai-toolkit` in place.
-- [ ] 4. `install.sh` removes the symlinks in `~/.agents/skills` that point into the old clone folder, and keeps a symlink pointing elsewhere and a real folder there.
+- [ ] 4. `install.sh` removes the symlinks in `~/.agents/skills` that point into the old clone folder, or into `skills/` of the checkout that `~/.wma-ai-toolkit` links to, and keeps a symlink pointing elsewhere and a real folder there.
 - [ ] 5. `install.sh` removes `~/.wma-ai-toolkit` when it is a symlink; when it is a real folder, it leaves it, says so and exits 1.
 - [ ] 6. `install.sh --dir <folder>` removes the marketplace and adds the folder as its source.
 - [ ] 7. `install.sh --dir <missing>` exits 1 with `is not a folder` and makes no `codex` call.
@@ -224,6 +225,10 @@ the toolkit reaching developers by itself; the README and `verify.sh` changes to
 | One spec, one pull request | Claude Code and Codex together, replacing closed pull request DEFRA/waste-manage-account-ai-toolkit#10. Author, 1 December 2026. |
 | Consuming repos | Out of this spec; one pull request per repo afterwards. Author, 1 December 2026. |
 | Codex skill names | `$wma-ai-toolkit:<skill>`, the names Codex 0.164.0 lists for the plugin's skills. Checked 1 December 2026. |
+| Skill READMEs | Each skill's `README.md` names its Codex form `$wma-ai-toolkit:<skill>` too, so it matches the `SKILL.md`. Assumed by the planner, 18 December 2026: the safer choice, as the old `$<skill>` names stop working. |
+| install.sh source conflict | `install.sh` reads codex's output for `already added from a different source` to know the marketplace has another source, then removes and adds it again. Tests use a stub `codex` that keeps the source in a file. Assumed by the planner, 18 December 2026. |
+| install.sh old clone message | When the old clone folder exists, `install.sh` prints `install.sh: the old install at <path> is no longer used; you can delete it`. Assumed by the planner, 18 December 2026. |
+| Old `--dir` skill links | `install.sh` also removes skill links into `skills/` of the folder `~/.wma-ai-toolkit` links to, so links left by the old `install.sh --dir <checkout>` do not show as duplicate skills in Codex. Raised in review of DEFRA/waste-manage-account-ai-toolkit#26; author, 18 December 2026. |
 | Type, priority, risk | Improvement, P2, medium. Author, 1 December 2026. |
 
 ## Open Questions

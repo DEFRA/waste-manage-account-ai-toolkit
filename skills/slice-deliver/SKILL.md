@@ -44,10 +44,10 @@ names under `## Constraints`. Read both; where they disagree with a toolkit rule
 
 ## Usage
 
-`/slice-deliver spec 5 slice 1` in Claude Code, `$slice-deliver` in Codex, or plain words. The
-spec is a number (`5`, `0005`) or a path; the slice is a number from the spec's Work breakdown.
-If either is missing, ask for it before doing anything. The request may also say where the
-slice's branch starts ("from main", "on top of slice 1", "on this branch"); when it does not,
+`/slice-deliver spec 5 slice 1` in Claude Code, `$wma-ai-toolkit:slice-deliver` in Codex, or plain
+words. The spec is a number (`5`, `0005`) or a path; the slice is a number from the spec's Work
+breakdown. If either is missing, ask for it before doing anything. The request may also say where
+the slice's branch starts ("from main", "on top of slice 1", "on this branch"); when it does not,
 stage 1 asks.
 
 ## Repo profile

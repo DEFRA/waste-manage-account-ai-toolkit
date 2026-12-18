@@ -25,11 +25,11 @@ The agent-facing procedure is in [SKILL.md](SKILL.md); this file is for develope
 
 ## How to start it
 
-| Tool        | How                                                                     |
-| ----------- | ----------------------------------------------------------------------- |
-| Claude Code | `/wma-ai-toolkit:pr-preflight 229` (a PR number, URL or branch name)    |
-| Codex       | `$pr-preflight` (or pick it from `/skills`), then give the PR number    |
-| Either      | Ask in plain words: "preflight PR #229" or "is my PR ready for review?" |
+| Tool        | How                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------- |
+| Claude Code | `/wma-ai-toolkit:pr-preflight 229` (a PR number, URL or branch name)                |
+| Codex       | `$wma-ai-toolkit:pr-preflight` (or pick it from `/skills`), then give the PR number |
+| Either      | Ask in plain words: "preflight PR #229" or "is my PR ready for review?"             |
 
 ## What happens
 

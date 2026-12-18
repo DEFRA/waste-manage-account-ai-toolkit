@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TOOLKIT_REPO="https://github.com/DEFRA/waste-manage-account-ai-toolkit.git"
-TOOLKIT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/waste-manage-account-ai-toolkit"
-CODEX_SKILLS_DIR="$HOME/.agents/skills"
-TOOLKIT_LINK="$HOME/.wma-ai-toolkit"
+MARKETPLACE="waste-manage-account-ai-toolkit"
+PLUGIN_ID="wma-ai-toolkit@$MARKETPLACE"
+GIT_SOURCE="DEFRA/waste-manage-account-ai-toolkit"
+OLD_CLONE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/waste-manage-account-ai-toolkit"
 
 usage() {
   echo "Usage: install.sh [--dir <path>]" >&2
@@ -16,13 +16,14 @@ fail() {
   exit 1
 }
 
+source="$GIT_SOURCE"
 use_local_dir=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dir)
       [[ $# -ge 2 ]] || usage
       [[ -d "$2" ]] || fail "$2 is not a folder"
-      TOOLKIT_DIR="$(cd "$2" && pwd)"
+      source="$(cd "$2" && pwd)"
       use_local_dir=true
       shift 2
       ;;
@@ -32,35 +33,69 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ "$use_local_dir" == false ]]; then
-  if [[ -d "$TOOLKIT_DIR" ]]; then
-    git -C "$TOOLKIT_DIR" pull --ff-only
-  else
-    git clone "$TOOLKIT_REPO" "$TOOLKIT_DIR"
+command -v codex >/dev/null || fail "codex not found on the PATH"
+
+add_marketplace() {
+  local output status=0
+  output="$(codex plugin marketplace add "$source" 2>&1)" || status=$?
+  if [[ "$status" -eq 0 ]]; then
+    [[ -z "$output" ]] || echo "$output"
+    return
   fi
+  if [[ "$output" == *"already added from a different source"* ]]; then
+    codex plugin marketplace remove "$MARKETPLACE"
+    codex plugin marketplace add "$source"
+    return
+  fi
+  echo "$output" >&2
+  exit "$status"
+}
+
+# The old install linked skills into the clone, or into a checkout with --dir; the
+# ~/.wma-ai-toolkit link names that checkout.
+is_old_skill_link() {
+  local target old_checkout=""
+  target="$(readlink "$1")"
+  if [[ -L "$HOME/.wma-ai-toolkit" ]]; then
+    old_checkout="$(readlink "$HOME/.wma-ai-toolkit")"
+  fi
+  [[ "$target" == "$OLD_CLONE_DIR/"* ]] \
+    || [[ -n "$old_checkout" && "$target" == "$old_checkout/skills/"* ]]
+}
+
+remove_old_skill_links() {
+  local skill_link
+  shopt -s nullglob
+  for skill_link in "$HOME"/.agents/skills/*; do
+    if [[ -L "$skill_link" ]] && is_old_skill_link "$skill_link"; then
+      rm "$skill_link"
+    fi
+  done
+  shopt -u nullglob
+}
+
+remove_toolkit_link() {
+  local toolkit_link="$HOME/.wma-ai-toolkit"
+  if [[ -L "$toolkit_link" ]]; then
+    rm "$toolkit_link"
+  elif [[ -e "$toolkit_link" ]]; then
+    # shellcheck disable=SC2088 # the message names the path as the developer knows it
+    fail "~/.wma-ai-toolkit is not a symlink; remove it by hand"
+  fi
+}
+
+if [[ "$use_local_dir" == true ]]; then
+  # The marketplace may not be added yet, so a failed remove is expected.
+  codex plugin marketplace remove "$MARKETPLACE" >/dev/null 2>&1 || true
 fi
 
-mkdir -p "$CODEX_SKILLS_DIR"
+add_marketplace
+codex plugin add "$PLUGIN_ID"
 
-shopt -s nullglob
-skill_count=0
-for skill_dir in "$TOOLKIT_DIR"/skills/*/; do
-  skill_dir="${skill_dir%/}"
-  skill_link="$CODEX_SKILLS_DIR/$(basename "$skill_dir")"
-  if [[ -e "$skill_link" && ! -L "$skill_link" ]]; then
-    fail "$skill_link is not a symlink; remove it and run install.sh again"
-  fi
-  ln -sfn "$skill_dir" "$skill_link"
-  skill_count=$((skill_count + 1))
-done
-
-[[ "$skill_count" -gt 0 ]] || fail "no skills found under $TOOLKIT_DIR/skills"
-
-# One fixed path to the toolkit, so a repo's AGENTS.md can name
-# shared-instructions.md without a lookup.
-if [[ -e "$TOOLKIT_LINK" && ! -L "$TOOLKIT_LINK" ]]; then
-  fail "$TOOLKIT_LINK is not a symlink; remove it and run install.sh again"
+remove_old_skill_links
+remove_toolkit_link
+if [[ -d "$OLD_CLONE_DIR" ]]; then
+  echo "install.sh: the old install at $OLD_CLONE_DIR is no longer used; you can delete it"
 fi
-ln -sfn "$TOOLKIT_DIR" "$TOOLKIT_LINK"
 
-echo "Installed $skill_count skills to ~/.agents/skills"
+echo "Installed wma-ai-toolkit as a Codex plugin; start a new Codex session to use it"

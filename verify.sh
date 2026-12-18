@@ -84,6 +84,14 @@ check_manifests() {
   done
 }
 
+check_claude_settings() {
+  local template='templates/settings.json'
+  jq -e '.env.FORCE_AUTOUPDATE_PLUGINS == "1"' "$template" >/dev/null \
+    || fail "$template does not set env.FORCE_AUTOUPDATE_PLUGINS to \"1\""
+  cmp -s "$template" .claude/settings.json \
+    || fail ".claude/settings.json differs from $template"
+}
+
 front_matter_value() {
   local key="$1" file="$2"
   awk -v key="$key" '
@@ -166,6 +174,7 @@ require_tool jq
 
 check_shell_scripts
 check_manifests
+check_claude_settings
 check_skill_front_matter
 check_skills_and_scripts_are_generic
 check_shared_rules_are_stack_free

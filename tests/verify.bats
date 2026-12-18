@@ -212,3 +212,24 @@ remove_text() {
   [ "$status" -eq 1 ]
   [[ $output == *"FAIL: skills/ contains the repo-specific token 'PayCal'"* ]]
 }
+
+@test "verify.sh fails when the settings template does not force plugin auto-update" {
+  jq 'del(.env)' templates/settings.json > settings.tmp
+  mv settings.tmp templates/settings.json
+  cp templates/settings.json .claude/settings.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *'FAIL: templates/settings.json does not set env.FORCE_AUTOUPDATE_PLUGINS to "1"'* ]]
+}
+
+@test "verify.sh fails when .claude/settings.json differs from the template" {
+  jq '.env.FORCE_AUTOUPDATE_PLUGINS = "0"' .claude/settings.json > settings.tmp
+  mv settings.tmp .claude/settings.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: .claude/settings.json differs from templates/settings.json"* ]]
+}

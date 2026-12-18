@@ -38,8 +38,8 @@ names under `## Constraints`. Read both; where they disagree with a toolkit rule
 
 ## Usage
 
-`/spec-clarify <ticket-id> <one-line idea>` in Claude Code, or `$spec-clarify` in Codex. Without
-an argument, ask for the story key and a one-line description first.
+`/spec-clarify <ticket-id> <one-line idea>` in Claude Code, or `$wma-ai-toolkit:spec-clarify` in
+Codex. Without an argument, ask for the story key and a one-line description first.
 
 ## Repo profile
 

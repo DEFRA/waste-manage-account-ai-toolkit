@@ -42,11 +42,11 @@ request, `pr-preflight` and marking it ready by hand. It does not replace the hu
 
 ## How to start it
 
-| Tool        | How                                                                         |
-| ----------- | --------------------------------------------------------------------------- |
-| Claude Code | `/wma-ai-toolkit:slice-deliver spec 5 slice 1`                              |
-| Codex       | `$slice-deliver` (or pick it from `/skills`), then give the spec and slice   |
-| Either      | Ask in plain words: "complete slice 1 in spec 5"                             |
+| Tool        | How                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| Claude Code | `/wma-ai-toolkit:slice-deliver spec 5 slice 1`                                            |
+| Codex       | `$wma-ai-toolkit:slice-deliver` (or pick it from `/skills`), then give the spec and slice |
+| Either      | Ask in plain words: "complete slice 1 in spec 5"                                          |
 
 To skip the branch question, say it in the request: "... from main", "... on top of slice 1" or
 "... on this branch". To continue after a stop, give the same request again.

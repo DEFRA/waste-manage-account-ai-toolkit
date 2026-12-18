@@ -20,11 +20,11 @@ instead.
 
 ## How to start it
 
-| Tool        | How                                                                                 |
-| ----------- | ----------------------------------------------------------------------------------- |
-| Claude Code | `/wma-ai-toolkit:pre-refine <key>` (one or more story keys or URLs)                 |
-| Codex       | `$pre-refine` (or pick it from `/skills`), then give the story keys                 |
-| Either      | Ask in plain words: "is `<key>` ready for refinement?" or "pre-refine `<key>`"      |
+| Tool        | How                                                                                |
+| ----------- | ---------------------------------------------------------------------------------- |
+| Claude Code | `/wma-ai-toolkit:pre-refine <key>` (one or more story keys or URLs)                |
+| Codex       | `$wma-ai-toolkit:pre-refine` (or pick it from `/skills`), then give the story keys |
+| Either      | Ask in plain words: "is `<key>` ready for refinement?" or "pre-refine `<key>`"     |
 
 Add "with code", or name a repo, to have it also check whether a scenario is already true today
 and whether the data is there. Without that it reads no repository.

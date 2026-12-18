@@ -142,6 +142,22 @@ plugin add wma-ai-toolkit@$MARKETPLACE" ]
   [ ! -L "$HOME/.agents/skills/real" ]
 }
 
+@test "install.sh removes skill links into the checkout of an old --dir install" {
+  local checkout="$BATS_TEST_TMPDIR/checkout"
+  mkdir -p "$checkout/skills/commit" "$BATS_TEST_TMPDIR/elsewhere/skills/other" "$HOME/.agents/skills"
+  ln -s "$checkout/skills/commit" "$HOME/.agents/skills/commit"
+  ln -s "$BATS_TEST_TMPDIR/elsewhere/skills/other" "$HOME/.agents/skills/other"
+  ln -s "$checkout" "$HOME/.wma-ai-toolkit"
+
+  run "$INSTALL"
+
+  [ "$status" -eq 0 ]
+  [ ! -L "$HOME/.agents/skills/commit" ]
+  [ -d "$checkout/skills/commit" ]
+  [ -L "$HOME/.agents/skills/other" ]
+  [ ! -L "$HOME/.wma-ai-toolkit" ]
+}
+
 @test "install.sh removes the ~/.wma-ai-toolkit symlink" {
   make_old_install
 

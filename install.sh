@@ -51,11 +51,23 @@ add_marketplace() {
   exit "$status"
 }
 
+# The old install linked skills into the clone, or into a checkout with --dir; the
+# ~/.wma-ai-toolkit link names that checkout.
+is_old_skill_link() {
+  local target old_checkout=""
+  target="$(readlink "$1")"
+  if [[ -L "$HOME/.wma-ai-toolkit" ]]; then
+    old_checkout="$(readlink "$HOME/.wma-ai-toolkit")"
+  fi
+  [[ "$target" == "$OLD_CLONE_DIR/"* ]] \
+    || [[ -n "$old_checkout" && "$target" == "$old_checkout/skills/"* ]]
+}
+
 remove_old_skill_links() {
   local skill_link
   shopt -s nullglob
   for skill_link in "$HOME"/.agents/skills/*; do
-    if [[ -L "$skill_link" && "$(readlink "$skill_link")" == "$OLD_CLONE_DIR/"* ]]; then
+    if [[ -L "$skill_link" ]] && is_old_skill_link "$skill_link"; then
       rm "$skill_link"
     fi
   done

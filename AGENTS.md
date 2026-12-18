@@ -39,7 +39,7 @@ templates/codex-config.toml  the consuming repo's `.codex/config.toml`, the Code
 templates/CLAUDE.md          the consuming repo's `CLAUDE.md`, which imports `AGENTS.md`
 templates/PULL_REQUEST_TEMPLATE.md  the common pull request template, completed per repo
 templates/gitignore          the ralph loop entries for the consuming repo's `.gitignore`
-.claude-plugin/              plugin.json and marketplace.json, for Claude Code
+.claude-plugin/              plugin.json and marketplace.json, which Claude Code and Codex both read
 install.sh                   installs the toolkit as a Codex plugin; `--dir` switches its source
 hooks/                       session-start hook that loads shared-instructions.md in Claude Code
 scripts/                     check-consumer.sh, which reports drift in a consuming repo

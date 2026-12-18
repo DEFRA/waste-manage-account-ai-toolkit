@@ -224,6 +224,9 @@ the toolkit reaching developers by itself; the README and `verify.sh` changes to
 | One spec, one pull request | Claude Code and Codex together, replacing closed pull request DEFRA/waste-manage-account-ai-toolkit#10. Author, 1 December 2026. |
 | Consuming repos | Out of this spec; one pull request per repo afterwards. Author, 1 December 2026. |
 | Codex skill names | `$wma-ai-toolkit:<skill>`, the names Codex 0.164.0 lists for the plugin's skills. Checked 1 December 2026. |
+| Skill READMEs | Each skill's `README.md` names its Codex form `$wma-ai-toolkit:<skill>` too, so it matches the `SKILL.md`. Assumed by the planner, 18 December 2026: the safer choice, as the old `$<skill>` names stop working. |
+| install.sh source conflict | `install.sh` reads codex's output for `already added from a different source` to know the marketplace has another source, then removes and adds it again. Tests use a stub `codex` that keeps the source in a file. Assumed by the planner, 18 December 2026. |
+| install.sh old clone message | When the old clone folder exists, `install.sh` prints `install.sh: the old install at <path> is no longer used; you can delete it`. Assumed by the planner, 18 December 2026. |
 | Type, priority, risk | Improvement, P2, medium. Author, 1 December 2026. |
 
 ## Open Questions

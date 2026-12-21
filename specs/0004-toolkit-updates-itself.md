@@ -179,14 +179,34 @@ An unknown flag prints the usage and exits 2, as today.
   `name` and the plugin key `<plugin>@<marketplace>` from the two manifests, and this repo's
   `.codex/config.toml` is identical to it.
 
+### Drift check
+
+`scripts/check-consumer.sh` also reports an onboarded consuming repo that would not take updates,
+so a repo that misses its follow-up pull request is flagged by the session-start hook and by
+`pr-preflight`. Each finding names the file, and the check still only reads and exits 0:
+
+- `.claude/settings.json` missing: `.claude/settings.json: not found; copy templates/settings.json from the toolkit`.
+- `.claude/settings.json` without `"FORCE_AUTOUPDATE_PLUGINS": "1"`:
+  `.claude/settings.json: does not set FORCE_AUTOUPDATE_PLUGINS to "1"; copy the env block of templates/settings.json`.
+  The check reads the file as text, so it needs no `jq` in the consuming repo.
+- `.codex/config.toml` missing: `.codex/config.toml: not found; copy templates/codex-config.toml from the toolkit`.
+- `.codex/config.toml` lacking a line of `templates/codex-config.toml` that is neither blank nor a
+  comment: `.codex/config.toml: lacks the line '<line>'`, one finding per line. A repo may add its
+  own Codex settings around them.
+- A file that exists but cannot be read: `check-consumer.sh: cannot read <file>` on stderr, as for
+  the other files the check reads.
+
+The README's "Drift check" section names the two new findings.
+
 ### Work breakdown
 
-One pull request: about 600 changed lines with this spec, within the size guide, and one concern,
-the toolkit reaching developers by itself; the README and `verify.sh` changes touch both tools.
+One pull request: about 750 changed lines with this spec, within the size guide, and one concern,
+the toolkit reaching developers by itself; the README, `verify.sh` and drift check changes touch
+both tools.
 
 | Slice | Work | Verified by |
 |---|---|---|
-| 1 | Everything above: `templates/settings.json`, `.claude/settings.json`, `templates/codex-config.toml`, `.codex/config.toml`, `templates/AGENTS.md`, the `SKILL.md` Usage lines, `install.sh`, `README.md`, `doc/constraints.md`, `AGENTS.md` and the three `verify.sh` checks. | `tests/install.bats`, with a stub `codex` that records its arguments: criteria 1 to 9. `tests/verify.bats`: criteria 10 to 12. The manual checks in Notes. |
+| 1 | Everything above: `templates/settings.json`, `.claude/settings.json`, `templates/codex-config.toml`, `.codex/config.toml`, `templates/AGENTS.md`, the `SKILL.md` Usage lines, `install.sh`, `README.md`, `doc/constraints.md`, `AGENTS.md`, the three `verify.sh` checks and the drift check findings in `scripts/check-consumer.sh`. | `tests/install.bats`, with a stub `codex` that records its arguments: criteria 1 to 9. `tests/verify.bats`: criteria 10 to 12. `tests/check-consumer.bats`: criteria 13 to 15. The manual checks in Notes. |
 
 ## Acceptance Criteria
 
@@ -202,6 +222,9 @@ the toolkit reaching developers by itself; the README and `verify.sh` changes to
 - [ ] 10. `verify.sh` fails when `templates/settings.json` does not set `FORCE_AUTOUPDATE_PLUGINS` to `"1"`, or when `.claude/settings.json` differs from it.
 - [ ] 11. `verify.sh` fails when `.claude-plugin/plugin.json` has a `version` key.
 - [ ] 12. `verify.sh` fails when `templates/codex-config.toml` names another marketplace or plugin than the manifests, or when `.codex/config.toml` differs from it.
+- [ ] 13. `check-consumer.sh` reports an onboarded repo with no `.claude/settings.json`, or one that does not set `FORCE_AUTOUPDATE_PLUGINS` to `"1"`, and reports nothing for one copied from `templates/settings.json`.
+- [ ] 14. `check-consumer.sh` reports an onboarded repo with no `.codex/config.toml`, and each line of `templates/codex-config.toml` (not blank, not a comment) that the repo's file lacks, and reports nothing for a copy of the template with the repo's own settings added.
+- [ ] 15. `check-consumer.sh` still exits 0 with these findings, says on stderr when it cannot read one of the two files, and checks neither file in a folder that is not onboarded.
 
 ## Out of Scope
 
@@ -229,6 +252,7 @@ the toolkit reaching developers by itself; the README and `verify.sh` changes to
 | install.sh source conflict | `install.sh` reads codex's output for `already added from a different source` to know the marketplace has another source, then removes and adds it again. Tests use a stub `codex` that keeps the source in a file. Assumed by the planner, 18 December 2026. |
 | install.sh old clone message | When the old clone folder exists, `install.sh` prints `install.sh: the old install at <path> is no longer used; you can delete it`. Assumed by the planner, 18 December 2026. |
 | Old `--dir` skill links | `install.sh` also removes skill links into `skills/` of the folder `~/.wma-ai-toolkit` links to, so links left by the old `install.sh --dir <checkout>` do not show as duplicate skills in Codex. Raised in review of DEFRA/waste-manage-account-ai-toolkit#26; author, 18 December 2026. |
+| Drift check for updates | `scripts/check-consumer.sh` reports a consuming repo without the settings `env` block or `.codex/config.toml`, so a repo that misses its follow-up pull request does not stay on an old toolkit version unnoticed. Part of this spec, not a new one. Raised in review of DEFRA/waste-manage-account-ai-toolkit#26; author, 21 December 2026. |
 | Type, priority, risk | Improvement, P2, medium. Author, 1 December 2026. |
 
 ## Open Questions
@@ -260,6 +284,9 @@ Medium.
   marketplaces the developer already chose to auto-update.
 - **Duplicate skills until cleanup.** An existing Codex user who never runs `install.sh` sees both
   the old `commit` and the plugin's `wma-ai-toolkit:commit`. The README says to run it once.
+- **New warnings in every consuming repo.** Once this merges, the session-start hook warns in each
+  onboarded repo until its follow-up pull request copies the two files. That is the intent, and
+  the warnings name the file to copy.
 
 ## Notes
 

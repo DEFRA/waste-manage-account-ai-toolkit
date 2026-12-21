@@ -15,11 +15,11 @@ The agent-facing procedure is in [SKILL.md](SKILL.md); this file is for develope
 
 ## How to start it
 
-| Tool        | How                                                                                          |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| Claude Code | `/wma-ai-toolkit:spec-clarify <ticket-id> <one-line idea>`                                   |
-| Codex       | `$spec-clarify` (or pick it from `/skills`), then give the story key and one line            |
-| Either      | Ask in plain words: "write the spec for `<ticket-id>`"; the skill loads from its description |
+| Tool        | How                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| Claude Code | `/wma-ai-toolkit:spec-clarify <ticket-id> <one-line idea>`                                       |
+| Codex       | `$wma-ai-toolkit:spec-clarify` (or pick it from `/skills`), then give the story key and one line |
+| Either      | Ask in plain words: "write the spec for `<ticket-id>`"; the skill loads from its description     |
 
 Have the Jira story text, its comments and the relevant Confluence section to hand. The agent
 cannot read Jira or Confluence, so it will ask you to paste what matters and will cite them by

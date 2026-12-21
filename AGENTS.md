@@ -1,6 +1,6 @@
 # waste-manage-account-ai-toolkit
 
-The shared AI-assisted development skills and rules for the Manage Account repos, packaged as a Claude Code plugin and installed for Codex by `install.sh`. The toolkit has no runtime: it is Markdown, two JSON manifests and shell scripts. The design is in `specs/0001-centralise-ai-skills-and-rules.md`.
+The shared AI-assisted development skills and rules for the Manage Account repos, packaged as a plugin that Claude Code and Codex both install. The toolkit has no runtime: it is Markdown, two JSON manifests and shell scripts. The design is in `specs/0001-centralise-ai-skills-and-rules.md`.
 
 ## Repo profile
 
@@ -35,16 +35,18 @@ shared-instructions.md       what every consuming repo's AGENTS.md points its to
 templates/AGENTS.md          the thin per-repo file
 templates/constraints.md     the consuming repo's `doc/constraints.md`, its repo-only rules
 templates/settings.json      the consuming repo's `.claude/settings.json`
+templates/codex-config.toml  the consuming repo's `.codex/config.toml`, the Codex marketplace and plugin
 templates/CLAUDE.md          the consuming repo's `CLAUDE.md`, which imports `AGENTS.md`
 templates/PULL_REQUEST_TEMPLATE.md  the common pull request template, completed per repo
 templates/gitignore          the ralph loop entries for the consuming repo's `.gitignore`
-.claude-plugin/              plugin.json and marketplace.json, for Claude Code
-install.sh                   installer for Codex
+.claude-plugin/              plugin.json and marketplace.json, which Claude Code and Codex both read
+install.sh                   installs the toolkit as a Codex plugin; `--dir` switches its source
 hooks/                       session-start hook that loads shared-instructions.md in Claude Code
 scripts/                     check-consumer.sh, which reports drift in a consuming repo
 AGENTS.md, verify.sh         this repo's own rules and gate
 doc/constraints.md           this repo's own constraints
 .claude/settings.json        prompts a contributor to install the plugin; turns off tool attribution
+.codex/config.toml           declares the marketplace and enables the plugin in Codex
 .github/PULL_REQUEST_TEMPLATE.md  this repo's pull request template
 .github/workflows/           the pull request check, which runs the gate
 .github/CODEOWNERS           the code owners the main ruleset asks to review

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Reports where an onboarded consuming repo has drifted from the toolkit. It
-# only reads, and exits 0 with or without findings: the check warns, it never
-# blocks.
+# Reports where an onboarded consuming repo has drifted from the toolkit,
+# including the settings that keep the toolkit up to date. It only reads, and
+# exits 0 with or without findings: the check warns, it never blocks.
 set -euo pipefail
 
 USAGE="Usage: check-consumer.sh [<repo folder>]"
@@ -171,6 +171,33 @@ report_template() {
   fi
 }
 
+report_settings() {
+  local repo=$1 path='.claude/settings.json'
+  if [[ ! -f "$repo/$path" ]]; then
+    echo "$path: not found; copy templates/settings.json from the toolkit"
+  elif [[ ! -r "$repo/$path" ]]; then
+    echo "check-consumer.sh: cannot read $path" >&2
+  elif ! grep -Eq '"FORCE_AUTOUPDATE_PLUGINS"[[:space:]]*:[[:space:]]*"1"' "$repo/$path"; then
+    echo "$path: does not set FORCE_AUTOUPDATE_PLUGINS to \"1\"; copy the env block of templates/settings.json"
+  fi
+}
+
+report_codex_config() {
+  local repo=$1 path='.codex/config.toml' line lines
+  if [[ ! -f "$repo/$path" ]]; then
+    echo "$path: not found; copy templates/codex-config.toml from the toolkit"
+    return
+  elif [[ ! -r "$repo/$path" ]]; then
+    echo "check-consumer.sh: cannot read $path" >&2
+    return
+  fi
+  lines=$(tr -d '\r' < "$repo/$path")
+  while IFS= read -r line; do
+    [[ -n $line && $line != '#'* ]] || continue
+    grep -Fxq -- "$line" <<< "$lines" || echo "$path: lacks the line '$line'"
+  done < "$TOOLKIT_ROOT/templates/codex-config.toml"
+}
+
 is_onboarded() {
   local repo=$1
   [[ -f "$repo/AGENTS.md" ]] && grep -q '^## Repo profile[[:space:]]*$' "$repo/AGENTS.md"
@@ -195,3 +222,5 @@ if [[ -n $constraints && -f "$repo/$constraints" ]]; then
 fi
 
 report_template "$repo"
+report_settings "$repo"
+report_codex_config "$repo"

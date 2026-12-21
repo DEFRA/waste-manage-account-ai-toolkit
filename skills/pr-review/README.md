@@ -24,11 +24,11 @@ your own pull request before asking for review, use [pr-preflight](../pr-preflig
 
 ## How to start it
 
-| Tool        | How                                                                       |
-| ----------- | ------------------------------------------------------------------------- |
-| Claude Code | `/wma-ai-toolkit:pr-review 229` (a PR number, URL or branch name)         |
-| Codex       | `$pr-review` (or pick it from `/skills`), then give the PR number         |
-| Either      | Ask in plain words: "review PR #229"; the skill loads from its description |
+| Tool        | How                                                                              |
+| ----------- | -------------------------------------------------------------------------------- |
+| Claude Code | `/wma-ai-toolkit:pr-review 229` (a PR number, URL or branch name)                |
+| Codex       | `$wma-ai-toolkit:pr-review` (or pick it from `/skills`), then give the PR number |
+| Either      | Ask in plain words: "review PR #229"; the skill loads from its description       |
 
 ## What happens
 

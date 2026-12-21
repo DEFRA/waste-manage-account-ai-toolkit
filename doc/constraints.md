@@ -27,6 +27,8 @@ this file wins.
 - Never edit a delivered spec. A change to what a delivered spec decided is a new spec.
 - A script that the session-start hook and a skill both run lives in the root `scripts/` folder;
   a script that only one skill runs stays in that skill's `scripts/` folder.
+- `.claude-plugin/plugin.json` has no `version`. Codex installs the plugin under a folder named
+  after it, and `AGENTS.md` names that folder `local` (`./verify.sh` checks).
 
 ## Tests
 
@@ -36,7 +38,8 @@ this file wins.
 
 ## Security, configuration and logging
 
-- No secrets: the toolkit holds none and needs none. `install.sh` clones a public repo over HTTPS.
+- No secrets: the toolkit holds none and needs none. Codex adds this public repo as a Git
+  marketplace, from `.codex/config.toml` or `install.sh`, and fetches it without a credential.
 
 ## Continuous integration
 
@@ -66,5 +69,6 @@ this file wins.
 The installed plugin runs from Claude Code's plugin cache, which follows `main`, so a session
 started the usual way runs `main`'s skills and hook, not your branch's. Start Claude Code with
 `claude --plugin-dir .` from this checkout to run the branch's. For Codex, run
-`bash install.sh --dir .` from this checkout, and `bash install.sh` afterwards to go back to
-`main`. The README's "Test a change to the toolkit" gives the steps.
+`bash install.sh --dir .` from this checkout: it switches the plugin's marketplace source to the
+checkout. Run `bash install.sh` afterwards to switch it back to the Git source on `main`. The
+README's "Test a change to the toolkit" gives the steps.

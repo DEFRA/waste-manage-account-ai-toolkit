@@ -15,8 +15,10 @@ write_onboarded_project() {
     printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n|---|---|\n| Pull request template | `.github/PULL_REQUEST_TEMPLATE.md` |\n'
     if [ "$#" -gt 0 ]; then printf '%s\n' "$@"; fi
   } > "$PROJECT/AGENTS.md"
-  mkdir -p "$PROJECT/.github"
+  mkdir -p "$PROJECT/.github" "$PROJECT/.claude" "$PROJECT/.codex"
   cp "$TOOLKIT/templates/PULL_REQUEST_TEMPLATE.md" "$PROJECT/.github/PULL_REQUEST_TEMPLATE.md"
+  cp "$TOOLKIT/templates/settings.json" "$PROJECT/.claude/settings.json"
+  cp "$TOOLKIT/templates/codex-config.toml" "$PROJECT/.codex/config.toml"
 }
 
 make_stub_toolkit() {
@@ -78,6 +80,7 @@ make_stub_toolkit() {
 }
 
 @test "session-start.sh passes a was-not-checked line on under the Toolkit drift check paragraph" {
+  write_onboarded_project
   printf '# Repo\n\n## Repo profile\n\n| Entry | Value |\n' > "$PROJECT/AGENTS.md"
 
   run "$HOOK"

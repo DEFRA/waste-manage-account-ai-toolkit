@@ -84,6 +84,34 @@ check_manifests() {
   done
 }
 
+check_claude_settings() {
+  local template='templates/settings.json'
+  jq -e '.env.FORCE_AUTOUPDATE_PLUGINS == "1"' "$template" >/dev/null \
+    || fail "$template does not set env.FORCE_AUTOUPDATE_PLUGINS to \"1\""
+  cmp -s "$template" .claude/settings.json \
+    || fail ".claude/settings.json differs from $template"
+}
+
+check_plugin_has_no_version() {
+  local plugin='.claude-plugin/plugin.json'
+  if jq -e 'has("version")' "$plugin" >/dev/null; then
+    fail "$plugin has a version key"
+  fi
+}
+
+check_codex_config() {
+  local template='templates/codex-config.toml'
+  local marketplace plugin
+  marketplace="$(jq -r .name .claude-plugin/marketplace.json)"
+  plugin="$(jq -r .name .claude-plugin/plugin.json)"
+  grep -qxF -- "[marketplaces.$marketplace]" "$template" \
+    || fail "$template lacks the line '[marketplaces.$marketplace]'"
+  grep -qxF -- "[plugins.\"$plugin@$marketplace\"]" "$template" \
+    || fail "$template lacks the line '[plugins.\"$plugin@$marketplace\"]'"
+  cmp -s "$template" .codex/config.toml \
+    || fail ".codex/config.toml differs from $template"
+}
+
 front_matter_value() {
   local key="$1" file="$2"
   awk -v key="$key" '
@@ -166,6 +194,9 @@ require_tool jq
 
 check_shell_scripts
 check_manifests
+check_claude_settings
+check_plugin_has_no_version
+check_codex_config
 check_skill_front_matter
 check_skills_and_scripts_are_generic
 check_shared_rules_are_stack_free

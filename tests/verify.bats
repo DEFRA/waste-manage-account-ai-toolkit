@@ -212,3 +212,63 @@ remove_text() {
   [ "$status" -eq 1 ]
   [[ $output == *"FAIL: skills/ contains the repo-specific token 'PayCal'"* ]]
 }
+
+@test "verify.sh fails when the settings template does not force plugin auto-update" {
+  jq 'del(.env)' templates/settings.json > settings.tmp
+  mv settings.tmp templates/settings.json
+  cp templates/settings.json .claude/settings.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *'FAIL: templates/settings.json does not set env.FORCE_AUTOUPDATE_PLUGINS to "1"'* ]]
+}
+
+@test "verify.sh fails when .claude/settings.json differs from the template" {
+  jq '.env.FORCE_AUTOUPDATE_PLUGINS = "0"' .claude/settings.json > settings.tmp
+  mv settings.tmp .claude/settings.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: .claude/settings.json differs from templates/settings.json"* ]]
+}
+
+@test "verify.sh fails when plugin.json sets a version" {
+  jq '.version = "1.0.0"' .claude-plugin/plugin.json > plugin.tmp
+  mv plugin.tmp .claude-plugin/plugin.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: .claude-plugin/plugin.json has a version key"* ]]
+}
+
+@test "verify.sh fails when the Codex config names another marketplace" {
+  jq '.name = "other-marketplace"' .claude-plugin/marketplace.json > marketplace.tmp
+  mv marketplace.tmp .claude-plugin/marketplace.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: templates/codex-config.toml lacks the line '[marketplaces.other-marketplace]'"* ]]
+}
+
+@test "verify.sh fails when the Codex config names another plugin" {
+  jq '.name = "other-plugin"' .claude-plugin/plugin.json > plugin.tmp
+  mv plugin.tmp .claude-plugin/plugin.json
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: templates/codex-config.toml lacks the line '[plugins.\"other-plugin@waste-manage-account-ai-toolkit\"]'"* ]]
+}
+
+@test "verify.sh fails when .codex/config.toml differs from the template" {
+  echo "enabled = false" >> .codex/config.toml
+
+  run ./verify.sh
+
+  [ "$status" -eq 1 ]
+  [[ $output == *"FAIL: .codex/config.toml differs from templates/codex-config.toml"* ]]
+}

@@ -6,7 +6,9 @@ CHECK="$BATS_TEST_DIRNAME/../scripts/check-consumer.sh"
 
 setup() {
   REPO="$BATS_TEST_TMPDIR/repo"
-  mkdir -p "$REPO"
+  mkdir -p "$REPO/.claude" "$REPO/.codex"
+  cp "$BATS_TEST_DIRNAME/../templates/settings.json" "$REPO/.claude/settings.json"
+  cp "$BATS_TEST_DIRNAME/../templates/codex-config.toml" "$REPO/.codex/config.toml"
 }
 
 write_onboarded_agents_md() {
@@ -563,6 +565,101 @@ Size: <!-- N changed lines without the lock file; or: over the guide, accepted i
 - [ ] Accessibility checked on every changed page
 - [ ] Feature flag named in the description
 TEMPLATE
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh reports a missing .claude/settings.json" {
+  write_onboarded_agents_md
+  rm "$REPO/.claude/settings.json"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".claude/settings.json: not found; copy templates/settings.json from the toolkit" ]
+}
+
+@test "check-consumer.sh reports settings that do not force plugin auto-update" {
+  write_onboarded_agents_md
+  printf '{\n  "env": {\n    "FORCE_AUTOUPDATE_PLUGINS": "0"\n  }\n}\n' > "$REPO/.claude/settings.json"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = '.claude/settings.json: does not set FORCE_AUTOUPDATE_PLUGINS to "1"; copy the env block of templates/settings.json' ]
+}
+
+@test "check-consumer.sh finds the auto-update setting written on one line" {
+  write_onboarded_agents_md
+  printf '{"permissions": {}, "env": {"FORCE_AUTOUPDATE_PLUGINS":"1"}}\n' > "$REPO/.claude/settings.json"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh reports a missing .codex/config.toml" {
+  write_onboarded_agents_md
+  rm "$REPO/.codex/config.toml"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "$output" = ".codex/config.toml: not found; copy templates/codex-config.toml from the toolkit" ]
+}
+
+@test "check-consumer.sh reports each template line the Codex config lacks" {
+  write_onboarded_agents_md
+  printf '[marketplaces.waste-manage-account-ai-toolkit]\nsource_type = "git"\n' > "$REPO/.codex/config.toml"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ "${lines[0]}" = ".codex/config.toml: lacks the line 'source = \"https://github.com/DEFRA/waste-manage-account-ai-toolkit.git\"'" ]
+  [ "${lines[1]}" = ".codex/config.toml: lacks the line '[plugins.\"wma-ai-toolkit@waste-manage-account-ai-toolkit\"]'" ]
+  [ "${lines[2]}" = ".codex/config.toml: lacks the line 'enabled = true'" ]
+  [ "${#lines[@]}" -eq 3 ]
+}
+
+@test "check-consumer.sh accepts a Codex config with the repo's own settings and CRLF" {
+  write_onboarded_agents_md
+  { printf 'model = "repo-model"\n\n'; cat "$BATS_TEST_DIRNAME/../templates/codex-config.toml"; printf '\n[features]\nweb_search = true\n'; } \
+    | sed 's/$/\r/' > "$REPO/.codex/config.toml"
+
+  run --separate-stderr "$CHECK" "$REPO"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh says it cannot read the settings or the Codex config" {
+  [ "$(id -u)" -ne 0 ] || skip "root can read a file with no permissions"
+  write_onboarded_agents_md
+  chmod 000 "$REPO/.claude/settings.json" "$REPO/.codex/config.toml"
+
+  run --separate-stderr "$CHECK" "$REPO"
+  chmod 644 "$REPO/.claude/settings.json" "$REPO/.codex/config.toml"
+
+  [ "$status" -eq 0 ]
+  [ "$stderr" = "check-consumer.sh: cannot read .claude/settings.json
+check-consumer.sh: cannot read .codex/config.toml" ]
+  [ -z "$output" ]
+}
+
+@test "check-consumer.sh checks neither update file in a folder that is not onboarded" {
+  rm "$REPO/.claude/settings.json" "$REPO/.codex/config.toml"
+  printf '# Repo\n' > "$REPO/AGENTS.md"
 
   run --separate-stderr "$CHECK" "$REPO"
 

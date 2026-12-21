@@ -117,8 +117,11 @@ request there, and reaches every developer through the automatic updates in [Upd
 ## Drift check
 
 `scripts/check-consumer.sh` reports where a consuming repo's `AGENTS.md` or constraints file
-restates a rule the toolkit owns, and which parts of the toolkit's pull request template the
-repo's template lacks. It reports only; it edits nothing and blocks nothing.
+restates a rule the toolkit owns, which parts of the toolkit's pull request template the
+repo's template lacks, and whether the repo keeps the toolkit up to date: a `.claude/settings.json`
+that sets `FORCE_AUTOUPDATE_PLUGINS` to `"1"`, and a `.codex/config.toml` with every line of
+[templates/codex-config.toml](templates/codex-config.toml). It reports only; it edits nothing and
+blocks nothing.
 
 - **Claude Code:** the session-start hook runs the check and adds its findings to the session
   context as a warning, in an onboarded repo only: one whose `AGENTS.md` has a Repo profile.
